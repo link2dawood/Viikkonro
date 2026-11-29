@@ -293,6 +293,36 @@ export function autumnSummary(page) {
   return `Syysloma ${page.year} on viikolla ${list} kunnasta riippuen.`;
 }
 
+// Representative cities for the meta description, one per winter group. They
+// are chosen by search demand (Helsinki 1,580 impressions, Espoo 261, Kuopio
+// 224) rather than by the data's own order, which leads with Hämeenlinna and
+// Joensuu — correct, but nobody searches them. The week and dates still come
+// from the group, and schoolHolidayPages.test.js asserts each named city really
+// is in the group it is quoted against, so this can never claim a wrong week.
+const WINTER_LEDE_CITIES = { 8: ["Helsinki", "Espoo"], 9: ["Tampere"], 10: ["Oulu", "Kuopio"] };
+
+// "8, 9 ja 10" - Finnish puts "ja" before the last item, not a comma.
+function fiList(items) {
+  if (items.length < 2) return items.join("");
+  return `${items.slice(0, -1).join(", ")} ja ${items[items.length - 1]}`;
+}
+
+function dayMonthFi(date) {
+  return `${date.getDate()}.${date.getMonth() + 1}.`;
+}
+
+function winterLede(page) {
+  return page.winter
+    .map((group) => {
+      const named = (WINTER_LEDE_CITIES[group.week] || []).filter((city) =>
+        group.cities.includes(city),
+      );
+      const who = named.length ? named.join(" ja ") : group.cities.slice(0, 2).join(" ja ");
+      return `${who} viikolla ${group.week} (${dayMonthFi(group.startDate)})`;
+    })
+    .join(", ");
+}
+
 export function schoolHolidayMeta(year) {
   const page = schoolHolidayPage(year);
   if (!page) return null;
@@ -304,13 +334,21 @@ export function schoolHolidayMeta(year) {
     year === 2027 && helsinkiWinter
       ? `Hiihtoloma ${year} Helsingissä on viikolla ${helsinkiWinter.week}.`
       : `Hiihtoloma ${year} on viikoilla 8-10.`;
-  // Leads with "Syysloma <year>" (or "Talviloma 2027" for the high-impression query)
+  // Leads with "Hiihtoloma <year>" for 2027. The 28-day Search Console export
+  // read on 2026-11-30 put 6,040 impressions across 27 "hiihtoloma*" variants
+  // against 244 for "talviloma*", so the previous "Talviloma 2027" lead was on
+  // the minority term by 25x. 34% of that cluster carries a city name
+  // ("hiihtoloma 2027 helsinki" alone is 1,580 impressions) and the whole
+  // cluster converted at 0.06%, so the description names the cities people
+  // actually type and gives each one its week and start date: the page is at
+  // position ~7, where a generic snippet earns nothing. Every city, week and
+  // date below is read from the confirmed oph2026 data rather than written
+  // out, so none of it can drift from the source.
   const base =
     year === 2027
       ? {
-          title: "Talviloma 2027: hiihtoloma ja koululomat | Viikko Nro",
-          description:
-            "Talviloma 2027 viikoilla 8, 9 ja 10 alueittain (Helsinki, Tampere, Oulu). Syysloma 2027: Helsinki viikolla 42 (18.-22.10.). Katso kaikki koululomat 2027.",
+          title: `Hiihtoloma ${year}: viikot ${fiList(page.winter.map((g) => g.week))} alueittain | Viikko Nro`,
+          description: `Hiihtoloma ${year}: ${winterLede(page)}. Katso oma kuntasi ja tulosta viikko.`,
         }
       : {
           title: `Syysloma ${year} ja hiihtoloma ${year}: koululomat | Viikko Nro`,

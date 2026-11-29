@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calendarMeta, homeMeta, weekMeta, yearMeta } from "./seo.js";
 import { holidayFaqs, holidayPageFor, holidayPageMeta } from "./holidayPages.js";
-import { schoolHolidayMeta } from "./schoolHolidayPages.js";
+import { schoolHolidayMeta, schoolHolidayPage } from "./schoolHolidayPages.js";
 
 // Search Console queries these pages are tuned for (checked 2026-10-01):
 // "mikä viikko on nyt", "viikot 2026", "viikkokalenteri 2026/2027",
@@ -30,7 +30,16 @@ describe("keyword-targeted metadata", () => {
     const meta = schoolHolidayMeta(2026);
     expect(meta.title).toMatch(/^Syysloma 2026 /);
     expect(meta.description).toContain("viikolla 42 (12.-16.10.) tai 43 (19.-25.10.)");
-    expect(schoolHolidayMeta(2027).description).toContain("Helsinki viikolla 42 (18.-22.10.)");
+    // 2027 now leads its metadata on hiihtoloma, which carries 25x the demand
+    // of syysloma for that year (Search Console, 28 days to 2026-11-27), so the
+    // syysloma claim moved out of the meta description and onto the page body
+    // and FAQ. What this case exists to protect is that the claim stays real
+    // and sourced, not that it sits in the description:
+    const autumn2027 = schoolHolidayPage(2027).autumn;
+    expect(autumn2027).toHaveLength(1);
+    expect(autumn2027[0].week).toBe(42);
+    expect(autumn2027[0].cities).toEqual(["Helsinki"]);
+    expect(schoolHolidayMeta(2027).description).toMatch(/^Hiihtoloma 2027/);
   });
 
   it("names syysloma on week pages only where it is confirmed", () => {

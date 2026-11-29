@@ -32,7 +32,9 @@ describe("Wave 2: /koululomat-2027 and ski weeks", () => {
   it("renders /koululomat-2027 with city anchors, updated tokens and outward planning link", () => {
     const html = render(<SchoolHolidays year="2027" />);
 
-    expect(html).toContain("<h1>Koululomat 2027: syysloma ja hiihtoloma</h1>");
+    // H1 leads with hiihtoloma from 2026-11-30: 6,040 impressions across
+    // hiihtoloma variants against 244 for talviloma and far fewer for syysloma.
+    expect(html).toContain("<h1>Koululomat 2027: hiihtoloma ja syysloma</h1>");
     expect(html).toContain("Koululaisten hiihtoloma 2027 ajoittuu Suomessa");
 
     // City anchors for regional search queries

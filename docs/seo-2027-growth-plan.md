@@ -797,6 +797,26 @@ three to six weeks before their day.
 - **Ship by:** 15.1.2027. Goal: top 3 for hiihtoloma 2027 and for the five
   biggest city variants by February.
 
+**Status: partly implemented 2026-11-30**, against the 28-day Search Console
+export rather than this plan's figures, which were stale (it records 17,615
+impressions and 0.27% CTR; the export shows 11,980 and 0.13%). Shipped: the
+title now leads `Hiihtoloma 2027: viikot 8, 9 ja 10 alueittain`, the meta
+description names the searched cities with their week and start date, and the
+H1 and the region H2 lead on hiihtoloma. The lead-term change is the point:
+"hiihtoloma*" drew 6,040 impressions across 27 variants against 244 for
+"talviloma*", a 25x gap the old `Talviloma 2027` title was on the wrong side
+of. Every city, week and date in the description is read from the confirmed
+`oph2026` data, and `schoolHolidayPages.test.js` parses the rendered
+description back and checks each city against its group, so a city can never
+be quoted against a week it is not in.
+
+Not done, and still blocked on the cautions below: the per-city anchor rows
+already exist (`id="helsinki"` and the rest), the three ski weeks already link
+here, and the joululoma range remains unsourced. The season-aware title
+(kesäloma first from April, syysloma from August) is also not implemented: it
+needs a `now` input through `schoolHolidayMeta()` and the `useToday()`
+hydration discipline, which is a separate change.
+
 The ski week regions and dates match the repository exactly (see brief 6), and
 lukuvuosi ending Saturday 5.6.2027 is correct. Two cautions. The anchor row per
 city plan is sound, but `schoolHolidayPage(2027)` currently names 21 cities
