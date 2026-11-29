@@ -218,3 +218,60 @@ introductory answers and interactive tools.
   The layout-preview flag must never be used as the ad-serving switch.
 - Re-run mobile and desktop Lighthouse plus real-user CWV monitoring after the
   first ad units are enabled; pre-approval numbers are only the baseline.
+
+## Auto ads are overriding this plan, observed 2026-11-29
+
+Browser measurement against production on 2026-11-29 found Auto ads enabled on
+the account and injecting placements this document explicitly rules out.
+
+| Page | Ad units at runtime | Ad height | Page height | Share |
+| --- | --- | --- | --- | --- |
+| `/` (desktop, 1440x900) | 13 | 3,048 px | 13,009 px | 23% |
+| `/vuosi-2026` (desktop) | 11 | 2,303 px | 13,231 px | 17% |
+
+Three observed behaviours, each against a guardrail above:
+
+1. **Vignette (full-screen interstitial).** Scrolling back to the top of the
+   homepage at 430 px wide produced a full-screen ad over a greyed-out page
+   with a "Sulje" button, and rewrote the address to
+   `https://viikkonro.fi/#google_vignette`. The entry page is the worst place
+   for this, and it is what Google's own mobile guidance treats as intrusive.
+2. **Bottom anchor covering content.** On `/vuosi-2026` at 1440x900 an anchor
+   unit sat over the "365 / Päiviä yhteensä" statistic card.
+3. **Top anchor covering the header.** At 430 px an anchor unit covered the
+   brand logo, leaving only the hamburger and the "Vk 48" chip.
+
+All three breach "No sticky, floating, overlay, interstitial, or auto-inserted
+placement may cover or imitate functional controls", and the whole situation is
+what step 4 of "Remaining manual steps" already warned about: prefer manual
+units over Auto ads, "which inserts placements the layout and CLS budget here
+were not designed for".
+
+### This cannot be fixed in this repository
+
+There is no auto-ads configuration in the source and no supported source-level
+switch. `index.html` injects a bare loader
+(`adsbygoogle.js?client=ca-pub-5553975522423673`); every Auto ads format is
+decided by the account's per-site settings. `enable_page_level_ads` is the
+deprecated legacy API and is ignored. Confirmed by search on 2026-11-30: no
+`enable_page_level_ads`, `data-ad-frequency-hint`, `overlays` or equivalent
+appears anywhere in `src/`, `index.html` or `prerender.js`.
+
+The manual placement discipline in this document is intact and is not the
+cause. `AdSlot.jsx` keeps every `<ins>` out of prerendered HTML and mounts
+units client-side on long-form pages only; no thin page carries a manual slot.
+Every unit beyond the reserved four per page was injected by Auto ads.
+
+### Required account changes
+
+In AdSense → Ads → By site → `viikkonro.fi` → Edit:
+
+- **Vignette ads: off.** Formats → "Vignette ads" toggle.
+- **Anchor ads: off**, or at minimum restricted so they cannot overlay the
+  header or content. Formats → "Anchor ads" toggle.
+- **Ad load: reduce**, so Auto ads stops inserting beyond the reserved slots.
+  The plan's density decision is four slots per page (see "Density", above).
+
+Leaving Auto ads on for in-page formats is acceptable only if the resulting
+count stays within that density decision. Record the chosen settings and the
+date here once applied, so a later console change cannot quietly undo it.

@@ -233,13 +233,33 @@ The source HTML carries 3 `adsbygoogle` references; Auto Ads injects the rest.
 3. **The mobile top anchor covers the header**, leaving only the hamburger and
    the "Vk 48" chip visible.
 
-The same three manual slots plus Auto Ads also apply to pages with very little
-text (`/nimipaivat/01-02` at 205 words, `/kuukausi-12-2026` at 278).
+**Correction, 2026-11-30.** An earlier version of this finding said thin pages
+carried the same manual ad slots. That was a miscount: it counted occurrences
+of the string `adsbygoogle`, which on every page includes the loader script,
+not mounted units. Re-checked against production:
 
-**Not fixable in this repository.** As `CLAUDE.md` notes, ad units are account
-settings. In the AdSense console: turn off vignettes, turn off or restrict
-anchor ads, and cap Auto Ads density. Please record the decision in
-`docs/adsense-placement-plan.md` so it is not silently re-enabled.
+```
+/nimipaivat/01-02   <ins> ad units: 0   loader script: 1
+/kuukausi-12-2026   <ins> ad units: 0   loader script: 1
+/nimipaiva/aapeli   <ins> ad units: 0   loader script: 1
+```
+
+No page carries a manual ad unit in its HTML. `AdSlot.jsx` deliberately keeps
+every `<ins>` out of prerendered output and mounts units client-side on
+long-form pages only; no thin page has a manual slot.
+
+That makes the finding sharper, not weaker: every one of the 11 to 13 units
+measured at runtime was injected by Auto ads. The repository's placement
+discipline (four reserved slots on long pages, nothing prerendered, collapse
+without consent) is sound and is not the cause.
+
+**Not fixable in this repository**, confirmed by search on 2026-11-30: no
+`enable_page_level_ads`, `data-ad-frequency-hint`, `overlays` or equivalent
+exists in `src/`, `index.html` or `prerender.js`, and the loader is a bare
+script tag, so every Auto ads format is decided by the account. The exact
+settings to change are written up in `docs/adsense-placement-plan.md` under
+"Auto ads are overriding this plan", with the measurements and the guardrail
+each observed placement breaches.
 
 One false alarm, recorded so it is not re-reported: a blue "Osta kalenteri"
 pill appears mid-sentence throughout the site and floats over the mobile
