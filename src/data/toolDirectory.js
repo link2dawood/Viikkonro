@@ -169,7 +169,7 @@ export function relatedTools(pathname, today) {
   if (["/", "/laskurit"].includes(pathname)) return [];
   const pageYear = pathname.match(/-(\d{4})(?:$|-(?:alkuvuosi|loppuvuosi)$)/)?.[1];
   const contextDate = pageYear ? new Date(Date.UTC(Number(pageYear), 0, 1, 12)) : today;
-  const year = navigationYearTargets(contextDate).currentYear;
+  const { currentYear: year, promotedYear } = navigationYearTargets(contextDate);
   const groups = toolGroups(contextDate);
   let group = groups.find(value => value.tools.some(tool => tool.to === pathname));
   if (!group && /^\/(kalenteri|tulostettava-kalenteri|tulosta|vuosi|viikko|kuukausi|pyhapaivat|liputuspaivat|tyopaivat|koululomat)-/.test(pathname)) group = groups[0];
@@ -177,7 +177,16 @@ export function relatedTools(pathname, today) {
   if (!group) return [];
   const byPath = new Map(groups.flatMap(value => value.tools).map(tool => [tool.to, tool]));
   const preferred = {
-    kalenterit: [`/pyhapaivat-${year}`, `/tyopaivat-${year}`, "/yrityskalenteri", "/kalenteritilaus"],
+    // The printable calendar leads here because this group is what week, month,
+    // year and holiday pages fall back to, and those carry the overwhelming
+    // majority of the site's impressions on queries Google answers in the SERP
+    // itself (0.12% CTR). /tulostettava-kalenteri-{promotedYear} is the best
+    // converting page on the site (13.46% CTR) precisely because Google cannot
+    // print a PDF for a searcher. Putting it in front of that traffic is the
+    // one thing those pages can usefully do. promotedYear, not year: demand is
+    // forward-looking ("viikkokalenteri 2027" earns 289 clicks against 41 for
+    // the 2026 equivalent).
+    kalenterit: [`/tulostettava-kalenteri-${promotedYear}`, `/pyhapaivat-${year}`, `/tyopaivat-${year}`, "/kalenteritilaus"],
     laskenta: ["/paivamaaralaskuri", "/paivien-erotus", "/paivamaara-viikoksi", "/tyopaivalaskuri"],
     suunnittelu: ["/yrityskalenteri", "/lomasuunnittelija", "/projektiaikataulu", "/hr-kalenteri", "/kalenteripohjat"],
     pro: ["/yrityskalenteri", "/yrityskalenteri/ics", "/kalenteripohjat", "/hr-kalenteri"],

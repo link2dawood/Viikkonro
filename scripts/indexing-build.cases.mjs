@@ -136,11 +136,14 @@ test("non-week dated pages keep the pruned indexing window, every other year sti
   const year = Number(read("dist/index.html").match(/name="viikkonro-render-day" content="(\d{4})-/)?.[1]);
   assert.ok(Number.isInteger(year) && year > 2000, "build year comes from the rendered day");
   // isIndexable() narrowed this family from currentYear-2..currentYear+4 to
-  // currentYear-1..currentYear+2 on 2026-11-21 (docs/ctr-phase-2-dec-2026.md):
-  // the archive and far-future hub years drew impressions at position 8-30 and
-  // no clicks, so they diluted the strong years. Weeks and named holidays keep
-  // their own full-horizon windows, asserted above.
-  for (const pageYear of [year - 1, year, year + 1, year + 2]) {
+  // currentYear-1..currentYear+2 on 2026-11-21 (docs/ctr-phase-2-dec-2026.md),
+  // then restored the forward half on 2026-11-30 once Search Console data was
+  // read: the archive years really did draw impressions at position ~15 with
+  // almost no clicks, but currentYear+3..+4 averaged position 9.2 and carried
+  // the best-converting printable pages. Floor stays at currentYear-1, ceiling
+  // back to currentYear+4. Weeks and named holidays keep their own
+  // full-horizon windows, asserted above.
+  for (const pageYear of [year - 1, year, year + 1, year + 2, year + 3, year + 4]) {
     const pathname = `/kuukausi-10-${pageYear}`;
     assert.match(read(`dist${pathname}.html`), /<meta\s+name="robots"\s+content="index, follow/);
     assert.ok(sitemap.includes(`https://viikkonro.fi${pathname}</loc>`), pathname);
@@ -151,7 +154,7 @@ test("non-week dated pages keep the pruned indexing window, every other year sti
   // docs/noindex.md) a pruned year keeps index, follow in its markup; the
   // pruning now shows up as sitemap exclusion only.
   const hub = read("dist/kaikki-vuodet.html");
-  for (const pageYear of [year - 3, year - 2, year + 3, year + 5]) {
+  for (const pageYear of [year - 3, year - 2, year + 5, year + 6]) {
     const pathname = `/kuukausi-10-${pageYear}`;
     assert.match(read(`dist${pathname}.html`), /<meta\s+name="robots"\s+content="index, follow/);
     assert.ok(!sitemap.includes(`https://viikkonro.fi${pathname}</loc>`), pathname);
@@ -162,7 +165,7 @@ test("non-week dated pages keep the pruned indexing window, every other year sti
   }
   assert.match(hub, /<meta\s+name="robots"\s+content="index, follow/);
   assert.ok(sitemap.includes("https://viikkonro.fi/kaikki-vuodet</loc>"), "the hub carrying those links is itself indexable");
-  assert.ok(read("dist/llms-full.txt").includes(`${year - 1}-${year + 2} window`));
+  assert.ok(read("dist/llms-full.txt").includes(`${year - 1}-${year + 4} window`));
 });
 
 test("dataset landing pages reuse the shared Dataset and link real download formats", () => {
@@ -239,7 +242,12 @@ test("no prerendered page is noindexed and the sitemap stays a subset of them", 
   // Site-wide no-noindex policy (user-approved 2026-11-23, docs/noindex.md).
   // The auth-gated private app is the single approved exception recorded
   // there; any other noindexed page means one was reintroduced off-registry.
-  const allowedNoindex = ["/tiimin-lomat/suunnittelu"];
+  // /nimipaivat/tanaan is the one data-dependent exception (reinstated
+  // 2026-11-29, docs/noindex.md): it may be noindexed only on a build day the
+  // verified almanac has no entry for. Listing it here does not weaken the
+  // check, because the assertion below pins it to the almanac rather than
+  // letting it be noindexed unconditionally.
+  const allowedNoindex = ["/tiimin-lomat/suunnittelu", "/nimipaivat/tanaan"];
   const noindexed = [];
   for (const file of walkHtml("dist")) {
     const route = routeOf(file), robots = robotsOf(read(file));
@@ -250,7 +258,37 @@ test("no prerendered page is noindexed and the sitemap stays a subset of them", 
     robotsOf(read("dist/tiimin-lomat/suunnittelu.html")).includes("noindex"),
     "the private app keeps its approved noindex",
   );
+  // The name-day exception is conditional, so verify it rather than permit it:
+  // noindex exactly when this build day has no verified name-day entry. The
+  // heading only renders on the branch that has names to list, so it is the
+  // artifact-level signal for "today has data".
+  const nameDayToday = read("dist/nimipaivat/tanaan.html");
+  assert.equal(
+    robotsOf(nameDayToday).includes("noindex"),
+    !nameDayToday.includes("Kuka viettää nimipäivää tänään?"),
+    "/nimipaivat/tanaan is noindexed exactly on build days with no verified name-day data",
+  );
+  // The seeded date pages are never covered by the exception.
+  for (const seeded of ["dist/nimipaivat/01-02.html", "dist/nimipaivat/01-03.html"]) {
+    assert.match(robotsOf(read(seeded)), /^index/, seeded);
+  }
   assert.ok(listed.size > 1000);
+});
+
+test("no generated page invents review ratings", () => {
+  // #119 added a hardcoded 5.0-from-148-ratings aggregateRating to the sitewide
+  // WebApplication node, which put invented review data on 1,502 of 2,008
+  // pages. The site has no review system and shows no rating, so the markup
+  // breached Google's review-snippet policy (genuine, visible, non-self-serving)
+  // and risked a sitewide spammy-structured-markup action. prerender.js already
+  // states the rule for the Chrome extension: "a made-up one would be invented
+  // data". This keeps it true for every page.
+  const offenders = [];
+  for (const file of walkHtml("dist")) {
+    const html = read(file);
+    if (/aggregateRating|AggregateRating/.test(html)) offenders.push(routeOf(file));
+  }
+  assert.deepEqual(offenders.slice(0, 20), []);
 });
 
 test("the homepage links the next holidays and events", () => {

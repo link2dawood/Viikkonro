@@ -72,7 +72,7 @@ export function upcomingEvents(today, limit = 8) {
 
 // Mirrors the dated-family window in isIndexable(): linking to a pruned year
 // would spend internal links on a page that cannot rank.
-const indexableYear = (y, currentYear) => y >= currentYear - 1 && y <= currentYear + 2;
+const indexableYear = (y, currentYear) => y >= currentYear - 1 && y <= currentYear + 4;
 
 // "23.12.2026" -> Date. christmasBreakData() publishes its start as the display
 // string, so parse that rather than recomputing the date independently.

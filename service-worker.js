@@ -1,4 +1,10 @@
-const CACHE_NAME = 'iso-week-number-cache-v2';
+// Bump CACHE_NAME whenever the caching strategy or the precache list changes.
+// The activate handler deletes every cache whose name differs, so a bump is
+// what retires entries stored by an older worker. v2 was cache-first for every
+// request, including HTML, with no revalidation: a returning visitor kept the
+// document they first loaded forever, so the site could claim the wrong week
+// for weeks after the daily rebuild had already fixed it.
+const CACHE_NAME = 'iso-week-number-cache-v3';
 
 const ESSENTIAL_ASSETS = [
   '/',
@@ -12,6 +18,106 @@ const ESSENTIAL_ASSETS = [
   '/fonts/bricolage-grotesque-variable-latin.a79fdb52.woff2',
   '/fonts/inter-variable-latin.3100e775.woff2',
 ];
+
+// Vite writes content-hashed filenames under /assets/, and the fonts carry a
+// hash in their own names, so those bytes never change behind a given URL.
+function isImmutableAsset(pathname) {
+  return pathname.startsWith('/assets/') || pathname.startsWith('/fonts/');
+}
+
+// Every document embeds the current week number, today's date and the page
+// metadata, so a document must come from the network whenever the network is
+// reachable. Prerendered routes are extensionless ('/ukk', '/viikko-48-2026'),
+// which is why the last path segment is checked for a file extension.
+function isDocumentRequest(request, pathname) {
+  if (request && request.mode === 'navigate') {
+    return true;
+  }
+
+  const accept =
+    request && request.headers && typeof request.headers.get === 'function'
+      ? request.headers.get('accept')
+      : null;
+  if (accept && accept.includes('text/html')) {
+    return true;
+  }
+
+  if (pathname === '/' || pathname.endsWith('.html')) {
+    return true;
+  }
+
+  const lastSegment = pathname.slice(pathname.lastIndexOf('/') + 1);
+  return lastSegment !== '' && !lastSegment.includes('.');
+}
+
+function putInCache(request, response) {
+  if (
+    !response ||
+    response.status !== 200 ||
+    (response.type && response.type !== 'basic' && response.type !== 'cors')
+  ) {
+    return response;
+  }
+
+  if (typeof response.clone === 'function') {
+    const responseToCache = response.clone();
+    caches.open(CACHE_NAME).then((cache) => {
+      cache.put(request, responseToCache);
+    });
+  }
+
+  return response;
+}
+
+// Last resort when the network is gone: the exact page if it was cached, then
+// the app shell, which hydrates into the right route on the client.
+function cachedFallback(request) {
+  return caches.match(request).then((match) => {
+    if (match) return match;
+    return caches.match('/').then((rootMatch) => {
+      if (rootMatch) return rootMatch;
+      return caches.match('/index.html');
+    });
+  });
+}
+
+// Documents: network first, cache only as an offline backup.
+function networkFirst(request) {
+  return fetch(request)
+    .then((networkResponse) => putInCache(request, networkResponse))
+    .catch((error) => {
+      return cachedFallback(request).then((match) => {
+        if (match) return match;
+        throw error;
+      });
+    });
+}
+
+// Hashed assets: cache first, because the URL changes when the bytes do.
+function cacheFirst(request) {
+  return caches.match(request).then((cachedResponse) => {
+    if (cachedResponse) return cachedResponse;
+    return fetch(request).then((networkResponse) =>
+      putInCache(request, networkResponse)
+    );
+  });
+}
+
+// Everything else same-origin (unhashed images, icons, text files): serve the
+// cached copy for speed, but refresh it in the background so a redeploy is
+// picked up on the next visit instead of never.
+function staleWhileRevalidate(request) {
+  return caches.match(request).then((cachedResponse) => {
+    const networkFetch = fetch(request)
+      .then((networkResponse) => putInCache(request, networkResponse))
+      .catch((error) => {
+        if (cachedResponse) return cachedResponse;
+        throw error;
+      });
+
+    return cachedResponse || networkFetch;
+  });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -70,51 +176,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+  if (isDocumentRequest(event.request, url.pathname)) {
+    event.respondWith(networkFirst(event.request));
+    return;
+  }
 
-      return fetch(event.request)
-        .then((networkResponse) => {
-          if (
-            !networkResponse ||
-            networkResponse.status !== 200 ||
-            (networkResponse.type &&
-              networkResponse.type !== 'basic' &&
-              networkResponse.type !== 'cors')
-          ) {
-            return networkResponse;
-          }
+  if (isImmutableAsset(url.pathname)) {
+    event.respondWith(cacheFirst(event.request));
+    return;
+  }
 
-          if (typeof networkResponse.clone === 'function') {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
-
-          return networkResponse;
-        })
-        .catch((error) => {
-          if (
-            event.request &&
-            (event.request.mode === 'navigate' ||
-              (event.request.headers &&
-                typeof event.request.headers.get === 'function' &&
-                event.request.headers.get('accept')?.includes('text/html')))
-          ) {
-            return caches.match(event.request).then((match) => {
-              if (match) return match;
-              return caches.match('/').then((rootMatch) => {
-                if (rootMatch) return rootMatch;
-                return caches.match('/index.html');
-              });
-            });
-          }
-          throw error;
-        });
-    })
-  );
+  event.respondWith(staleWhileRevalidate(event.request));
 });

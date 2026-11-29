@@ -38,8 +38,38 @@ schema, sitemap eligibility, and crawlable internal links, per
 | Template exports (`/pohjat/*`) | `X-Robots-Tag` on `/pohjat/(.*)` in `vercel.json` | Site owner | 2026-11-23 | 2026-11-23 |
 | Data directory listings (`/data/index.json`, `/data/*/index.json`) | `X-Robots-Tag` rules in `vercel.json` | Site owner | 2026-11-23 | 2026-11-23 |
 
-Every row above was removed in one pass on 2026-11-23. No page, prerendered
-document, or downloadable asset family on the site is served `noindex` now.
+Every row above was removed in one pass on 2026-11-23. One of them has since
+been reinstated for a single page; see "Reinstated" below. Apart from that
+page, no page, prerendered document, or downloadable asset family on the site
+is served `noindex`.
+
+## Reinstated
+
+| Page or route family | Source of the noindex | Approved by | Approved on | Reinstated on |
+| --- | --- | --- | --- | --- |
+| `/nimipaivat/tanaan`, and only on a day the verified almanac has no entry | conditional `robots` in `src/data/nameDayPages.js`, written into the prerendered head by `prerender.js` | Site owner | 2026-11-29 | 2026-11-29 |
+
+This narrows, and for this one page reverses, the 2026-11-23 row "Name-day
+pages with no seed data". The reason it came back:
+
+- The almanac in `src/data/nimipaivat.json` is a deliberate partial seed. The
+  University of Helsinki Almanac Office holds a statutory exclusive right over
+  its almanacs and licensing was never confirmed, so only verified entries are
+  published and every other date renders no name rows at all.
+- `/nimipaivat/tanaan` therefore answers "no verified name-day data" on all but
+  the handful of seeded days, while targeting the query "nimipäivä tänään".
+- The site's own `llms.txt` has stated throughout that the page "is indexable
+  only when today's date has verified data". The code said otherwise. This
+  makes the code match the published contract rather than the reverse.
+
+It is self-healing and needs no second decision: drop a licensed almanac into
+`nimipaivat.json` and every day gains verified data, so the conditional never
+fires and the page is permanently indexable again. The seeded days (2.1. and
+3.1.) are already indexable today, under the site-wide `DEFAULT_ROBOTS`.
+
+The individual `/nimipaiva/{name}` and `/nimipaivat/{month}-{day}` pages are
+**not** affected: they exist only for dates that do have verified data, so they
+stay indexable exactly as the 2026-11-23 removal left them.
 
 ## Still carrying a robots directive
 
@@ -48,7 +78,8 @@ Two sets were deliberately left in place.
 The private team planner at `/tiimin-lomat/suunnittelu` keeps
 `noindex, nofollow, noarchive` in both its entry document and its
 `vercel.json` header. The site owner reviewed this on 2026-11-23 and kept it
-as the single mandatory exception: the shell is an empty `<div id="team-root">`
+as the only mandatory exception among full pages (the conditional on
+`/nimipaivat/tanaan` above is the one data-dependent exception): the shell is an empty `<div id="team-root">`
 plus one noscript line behind Supabase auth, so there is nothing to index and
 an indexed URL would be a thin/soft-404 signal on the domain.
 

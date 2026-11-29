@@ -96,5 +96,17 @@ export default defineConfig(({ mode, isSsrBuild }) => {
             },
           },
     },
+    test: {
+      // Git worktrees created by tooling live under .claude/ and carry their
+      // own full copy of src/. Without this, vitest collects both trees, the
+      // suite reports failures from a stale checkout, and the release gate in
+      // `npm run test:predeploy` fails for reasons that are not in the diff.
+      exclude: [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/dist-server/**",
+        "**/.claude/**",
+      ],
+    },
   };
 });

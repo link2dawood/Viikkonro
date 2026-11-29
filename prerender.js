@@ -299,7 +299,7 @@ const routes = routeCandidates;
 // It governs HTML routes only. PDFs are never sitemap entries and carry no
 // per-family canonical header, so a PDF path never reaches this function.
 const INDEX_MIN_YEAR = currentYear - 1;
-const INDEX_MAX_YEAR = currentYear + 2;
+const INDEX_MAX_YEAR = currentYear + 4;
 const WEEK_INDEX_MIN_YEAR = PRERENDER_MIN_YEAR;
 const WEEK_INDEX_MAX_YEAR = PRERENDER_MAX_YEAR;
 const isIndexable = (p) => {
@@ -1439,12 +1439,13 @@ function breadcrumbNode(url) {
   return {
     "@type": "BreadcrumbList",
     "@id": `${canonicalFor(url)}#breadcrumb`,
-    itemListElement: trail.map((t, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: t.name,
-      item: canonicalFor(t.path),
-    })),
+    itemListElement: trail.map((t, i) => {
+      const node = { "@type": "ListItem", position: i + 1, name: t.name };
+      // A crumb without a path is rendered as plain text on the page, so it
+      // must not claim a URL here.
+      if (t.path) node.item = canonicalFor(t.path);
+      return node;
+    }),
   };
 }
 
@@ -4029,6 +4030,19 @@ for (const url of routes) {
     // is served noindex. Out-of-window year pages keep the template's default
     // index,follow; isIndexable() below still governs sitemap membership and
     // page-level schema only.
+    //
+    // One registered exception (user-approved 2026-11-29, see docs/noindex.md):
+    // /nimipaivat/tanaan on a day the verified almanac has no entry. Only a
+    // metaFor() value that actually starts with "noindex" is written here: a
+    // blanket copy would overwrite the template's DEFAULT_ROBOTS with the
+    // shorter "index, follow" that two metas carry, silently dropping their
+    // max-snippet and max-image-preview allowances.
+    if (meta.robots?.startsWith("noindex")) {
+      html = html.replace(
+        /<meta\s+name="robots"[^>]*>/,
+        `<meta name="robots" content="${escapeAttr(meta.robots)}" />`,
+      );
+    }
 
     // Per-page OG image (week/month/year/calendar/holiday) — every other
     // page keeps the site's default /og.png. ogImageUrlFor() is the same

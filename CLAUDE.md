@@ -28,8 +28,9 @@ suggestions, growth plans, and CTR work.
   `X-Robots-Tag` entry in `vercel.json` or an API response.
 - As of the 2026-11-23 removal, the only robots directives left are on
   `/tiimin-lomat/suunnittelu` (the auth-gated private app, the one mandatory
-  exception) and the JSON API and billing responses, all listed in
-  `docs/noindex.md`. Every public page, prerendered document, and downloadable
+  exception), `/nimipaivat/tanaan` on days the verified almanac has no entry
+  (reinstated 2026-11-29, see `docs/noindex.md`), and the JSON API and billing
+  responses, all listed in `docs/noindex.md`. Every public page, prerendered document, and downloadable
   asset family is `index, follow`, including PDFs, ICS feeds and both widget
   documents. Re-adding a `noindex` anywhere else is also a registry decision:
   record it in `docs/noindex.md` first.
