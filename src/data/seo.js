@@ -28,16 +28,21 @@ export function isIndexable(p, currentYear = new Date().getFullYear()) {
   if (!m) return true; // static pages have no year -> always indexable
   const y = Number(m[1]);
   // Narrowed from currentYear-2..currentYear+4 on 2026-11-21 (user-approved
-  // thin-URL pruning). Other dated families are hub/aggregate pages whose
-  // archive and far-future years earned impressions at position 8-30 and no
-  // clicks, so the wide window diluted the strong years rather than adding
-  // reach. Weeks and named holidays keep their own full-horizon windows
-  // above: those are the two clusters prior amendments deliberately expanded.
+  // thin-URL pruning), then the forward half restored on 2026-11-30 after the
+  // 28-day Search Console export was read. The archive years behaved exactly as
+  // the pruning assumed and stay out: 2024-and-earlier dated pages averaged
+  // position 14.9 with 26 clicks across 5,006 impressions, half of them on zero
+  // clicks. The future years did not: 2029-2030 averaged position 9.2 with 56
+  // clicks across 8,871 impressions, including /tulosta-2030 (19 clicks),
+  // /kalenteri-2029 (13) and /tulostettava-kalenteri-2030 (4.29% CTR, the
+  // site's best-converting cluster). Pruning those cost real pages, so the
+  // ceiling goes back to currentYear+4 while the floor stays at currentYear-1.
+  // Weeks and named holidays keep their own full-horizon windows above.
   // Out-of-window years stay prerendered, live and crawlable with index,
-  // follow; they are excluded from the sitemap, and the 2029+ ones are
+  // follow; they are excluded from the sitemap, and the later ones are
   // reachable through LATER_YEARS_PATH below.
   const indexMinYear = currentYear - 1;
-  const indexMaxYear = currentYear + 2;
+  const indexMaxYear = currentYear + 4;
   return y >= indexMinYear && y <= indexMaxYear;
 }
 
@@ -80,6 +85,7 @@ import {
 import { holidaysInYear } from "./holidays.js";
 import { flagDaysInYear, flagDaysMeta } from "./flagDayPages.js";
 import {
+  CALENDAR_META,
   nameDayDateKeys,
   nameDayNames,
 } from "./nameDays.js";
@@ -337,7 +343,7 @@ export function monthMeta(m, y) {
   // "Kesäkuu 2026 – ... kalenteri" title never contained the phrase at all.
   const genitiveCap = M_GENITIVE[m - 1].replace(/^./, (c) => c.toUpperCase());
   return {
-    title: `${genitiveCap} viikot ${y} – viikkonumerot | Viikko Nro`,
+    title: `${genitiveCap} viikot ${y}: viikkonumerot | Viikko Nro`,
     description: `${genitiveCap} ${y} viikkonumerot, päivämäärät, työpäivät ja arkipyhät. Lataa tulostettava kuukausikalenteri ISO 8601 -viikkonumeroilla PDF-muodossa.`,
   };
 }
@@ -500,7 +506,7 @@ export function quarterMeta(quarter, year) {
   const firstWeek = stats.weeks[0].week;
   const lastWeek = stats.weeks[stats.weeks.length - 1].week;
   return {
-    title: `Q${quarter} ${year} – viikot, työpäivät ja päivämäärät | Viikko Nro`,
+    title: `Q${quarter} ${year}: viikot, työpäivät ja päivämäärät | Viikko Nro`,
     description: `Q${quarter} ${year} (${monthNames}) sisältää viikot ${firstWeek}–${lastWeek} ja ${stats.working} työpäivää. Katso tarkat päivämäärät ja juhlapyhät.`,
   };
 }
@@ -669,7 +675,7 @@ export function printMeta(y) {
 }
 export function holidaysMeta(y) {
   return {
-    title: `Suomen pyhäpäivät ${y} – arkipyhät | Viikko Nro`,
+    title: `Suomen pyhäpäivät ${y}: arkipyhät | Viikko Nro`,
     description: `Suomen viralliset pyhäpäivät ${y}: päivämäärät, viikonpäivät ja viikkonumerot. Uudenvuodenpäivä, pääsiäinen, vappu, juhannus, itsenäisyyspäivä ja joulu.`,
   };
 }
@@ -992,7 +998,7 @@ export const routeMeta = {
     breadcrumb: "Kaikki vuodet",
   },
   "/viikko-alkaa-maanantaista": {
-    title: "Viikko alkaa maanantaista – ISO 8601 -sääntö | Viikko Nro",
+    title: "Viikko alkaa maanantaista: ISO 8601 -sääntö | Viikko Nro",
     description:
       "Lue, miksi viikko alkaa maanantaista Suomessa. ISO 8601 määrää viikon ensimmäiseksi päiväksi maanantain ja viikon 1 ensimmäisen torstain perusteella.",
     breadcrumb: "Viikko alkaa maanantaista",
@@ -1105,7 +1111,7 @@ export const routeMeta = {
     breadcrumb: "Ota yhteyttä",
   },
   "/api-playground": {
-    title: "API-kokeilu — ilmainen ISO-viikkorajapinta | Viikko Nro",
+    title: "API-kokeilu: ilmainen ISO-viikkorajapinta | Viikko Nro",
     description:
       "Kokeile Viikko Nron ilmaista ISO 8601 -rajapintaa suoraan selaimessa. Ei kirjautumista eikä käyttörajoja. Sisältää cURL-, JavaScript-, PHP- ja Python-esimerkit.",
     breadcrumb: "API-kokeilu",
@@ -1170,28 +1176,28 @@ export const routeMeta = {
     breadcrumb: "Laskurit",
   },
   "/paivamaara-viikoksi": {
-    title: "Päivämäärästä viikkonumeroon – viikkolaskuri | Viikko Nro",
+    title: "Päivämäärästä viikkonumeroon: viikkolaskuri | Viikko Nro",
     description:
       "Selvitä minkä tahansa päivämäärän viikkonumero ISO 8601 -standardin mukaan. Syötä päivä ja näe heti viikko, viikonpäivä ja viikon päivämäärät.",
     breadcrumb: "Päivämäärästä viikkoon",
     breadcrumbParent: { name: "Laskurit", path: "/laskurit" },
   },
   "/viikko-paivamaaraksi": {
-    title: "Viikosta päivämääräksi – viikon päivämäärät | Viikko Nro",
+    title: "Viikosta päivämääräksi: viikon päivämäärät | Viikko Nro",
     description:
       "Syötä viikkonumero ja vuosi, niin näet viikon alkamis- ja päättymispäivän sekä kaikki viikonpäivät. ISO 8601 -viikkolaskuri.",
     breadcrumb: "Viikosta päivämääräksi",
     breadcrumbParent: { name: "Laskurit", path: "/laskurit" },
   },
   "/tyopaivalaskuri": {
-    title: "Työpäivälaskuri – työpäivien määrä | Viikko Nro",
+    title: "Työpäivälaskuri: työpäivien määrä | Viikko Nro",
     description:
       "Laske työpäivien määrä kahden päivämäärän välillä, viikonloput ja Suomen arkipyhät huomioiden. Hyödyksi palkanlaskentaan ja projektien suunnitteluun.",
     breadcrumb: "Työpäivälaskuri",
     breadcrumbParent: { name: "Laskurit", path: "/laskurit" },
   },
   "/paivien-erotus": {
-    title: "Päivien erotus – montako päivää välissä | Viikko Nro",
+    title: "Päivien erotus: montako päivää välissä | Viikko Nro",
     description:
       "Laske montako päivää, viikkoa ja työpäivää kahden päivämäärän välillä on. Ilmainen päivälaskuri.",
     breadcrumb: "Päivien erotus",
@@ -1670,6 +1676,16 @@ export function metaFor(url) {
 // Ordered breadcrumb trail for a route (home is position 1). Powers the
 // BreadcrumbList JSON-LD and mirrors the visible "Etusivu / …" breadcrumb on
 // each page, including the 3-level trails on week/month pages.
+// The name-day hub is a real destination only once the almanac is complete.
+// Until then NameDayName/NameDaysDate render "Nimipäivät" as plain text, so the
+// trail must carry no path either: a BreadcrumbList that links a level the page
+// shows as text contradicts the rendered breadcrumb Google is asked to match.
+function nameDayHubCrumb() {
+  return CALENDAR_META.complete
+    ? { name: "Nimipäivät", path: "/nimipaivat/tanaan" }
+    : { name: "Nimipäivät" };
+}
+
 export function breadcrumbTrail(url) {
   const home = { name: "Etusivu", path: "/" };
   if (routeMeta[url] && routeMeta[url].breadcrumb) {
@@ -1693,12 +1709,12 @@ export function breadcrumbTrail(url) {
   if ((m = url.match(/^\/nimipaiva\/([a-z0-9-]+)$/))) {
     const page = nameDayNamePage(m[1]);
     if (!page) return null;
-    return [home, { name: "Nimipäivät", path: "/nimipaivat/tanaan" }, { name: page.name, path: url }];
+    return [home, nameDayHubCrumb(), { name: page.name, path: url }];
   }
   if ((m = url.match(/^\/nimipaivat\/(\d{2}-\d{2})$/))) {
     const page = nameDayDatePage(m[1]);
     if (!page) return null;
-    return [home, { name: "Nimipäivät", path: "/nimipaivat/tanaan" }, { name: fmtFullFi(page.date), path: url }];
+    return [home, nameDayHubCrumb(), { name: fmtFullFi(page.date), path: url }];
   }
   if ((m = url.match(/^\/vuosi-(\d+)$/))) {
     return [home, { name: `Viikot ${m[1]}`, path: url }];

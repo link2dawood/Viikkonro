@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import SEO from "../components/SEO";
 import { fmtFullFi, isoWeek, isoYear, WD } from "../components/dateUtils";
+import { useToday } from "../components/useToday";
 import {
   nameDayFaqs,
   nameDayNameMeta,
@@ -12,9 +13,13 @@ import NotFound from "./NotFound";
 
 const NameDayName = () => {
   const { name } = useParams();
-  const page = nameDayNamePage(name);
+  // useToday() keeps the prerendered HTML and the hydrated render on the same
+  // day, which matters now that the page shows the *next* occurrence: the
+  // answer changes the moment a name day passes, not only at new year.
+  const today = useToday();
+  const page = nameDayNamePage(name, today);
   if (!page) return <NotFound />;
-  const meta = nameDayNameMeta(page.slug);
+  const meta = nameDayNameMeta(page.slug, today);
   const first = page.dates[0];
   const week = isoWeek(first);
   const weekYear = isoYear(first);

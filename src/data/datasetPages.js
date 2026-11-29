@@ -132,7 +132,7 @@ export function datasetPageMeta(family) {
   const p = DATASET_PAGES[family];
   if (!p) return null;
   return {
-    title: `${p.title} — avoin data | Viikko Nro`,
+    title: `${p.title}: avoin data | Viikko Nro`,
     description: p.description ?? p.intro,
   };
 }

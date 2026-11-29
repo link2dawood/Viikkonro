@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import SEO from "../components/SEO";
 import { fmtFullFi } from "../components/dateUtils";
+import { useToday } from "../components/useToday";
 import {
   nameDayDateMeta,
   nameDayDatePage,
@@ -12,9 +13,10 @@ import NotFound from "./NotFound";
 
 const NameDaysDate = () => {
   const { monthDay } = useParams();
-  const page = nameDayDatePage(monthDay);
+  const today = useToday();
+  const page = nameDayDatePage(monthDay, today);
   if (!page) return <NotFound />;
-  const meta = nameDayDateMeta(page.dateKey);
+  const meta = nameDayDateMeta(page.dateKey, today);
   const faqs = nameDayFaqs(page, "date");
 
   return (

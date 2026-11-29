@@ -318,13 +318,16 @@ export const GLOBAL_JSON_LD_NODES = [
       price: "0",
       priceCurrency: "EUR",
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "5.0",
-      bestRating: "5",
-      worstRating: "1",
-      ratingCount: "148",
-    },
+    // No aggregateRating. One was added in #119 as an "SEO fix": a hardcoded
+    // 5.0 from 148 ratings, emitted on 1,502 of the site's 2,008 pages. The
+    // site has no review system, no visible rating anywhere, and no source for
+    // that count, so the markup was invented data. Google's review-snippet
+    // policy requires ratings to come from genuine users and to be visible on
+    // the page, and prohibits self-serving ratings; markup like this risks a
+    // sitewide "spammy structured markup" manual action. This is the same rule
+    // chromeExtensionNodes() in prerender.js already states for the extension:
+    // "a made-up one would be invented data". Do not reintroduce it unless a
+    // real, visible review system exists to back it.
   },
 ];
 
@@ -884,12 +887,13 @@ export function breadcrumbNode(url) {
   return {
     "@type": "BreadcrumbList",
     "@id": `${canonicalFor(url)}#breadcrumb`,
-    itemListElement: trail.map((t, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: t.name,
-      item: canonicalFor(t.path),
-    })),
+    itemListElement: trail.map((t, i) => {
+      const node = { "@type": "ListItem", position: i + 1, name: t.name };
+      // A crumb without a path is rendered as plain text on the page, so it
+      // must not claim a URL here.
+      if (t.path) node.item = canonicalFor(t.path);
+      return node;
+    }),
   };
 }
 

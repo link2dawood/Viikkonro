@@ -535,6 +535,28 @@ Before considering an SEO/routing/schema-touching task done:
   embed target consolidates into its documentation page instead of competing
   as a thin duplicate; `/widget/viikko` has always had the equivalent
   canonical to the homepage.
+- 2026-11-30: the user approved restoring the forward half of the dated-family
+  index window after the 28-day Search Console export was read. `isIndexable()`
+  and `prerender.js`'s `INDEX_MAX_YEAR` go from `currentYear+2` back to
+  `currentYear+4`; the floor stays at `currentYear-1`, so the 2026-11-21
+  pruning of the archive years stands. The data split the pruning cleanly:
+  2024-and-earlier dated pages averaged position 14.9 with 26 clicks across
+  5,006 impressions and half of them on zero clicks, while 2029-2030 averaged
+  position 9.2 with 56 clicks across 8,871 impressions, including
+  `/tulosta-2030` (19 clicks), `/kalenteri-2029` (13) and
+  `/tulostettava-kalenteri-2030` (4.29% CTR, the site's best-converting
+  cluster). `src/data/upcomingEvents.js`'s `indexableYear` mirror moves with
+  it. School-holiday sitemap inclusion is unaffected: it follows
+  `pageConfidenceTier()`, not this window, so no Tier B year is pulled in.
+  Considered and rejected: adding all 618 sitemap-excluded pages. They already
+  earn impressions while absent from every sitemap, so Google has discovered
+  them through the link graph and a sitemap entry would add discovery it does
+  not need; the archive half would also re-dilute what 2026-11-21 pruned.
+- 2026-11-29: the user approved reinstating one conditional `noindex`, on
+  `/nimipaivat/tanaan` and only on a day the verified almanac has no entry.
+  This narrows the 2026-11-23 removal for that single page so the code matches
+  the contract `llms.txt` already published. Recorded in
+  [`noindex.md`](noindex.md); self-clearing once the almanac is licensed.
 - 2026-11-23: the user explicitly approved removing `noindex` from the whole
   site, overriding the 2026-10-22 asset policy and the robots half of the
   index-window pruning. Removed: the out-of-window robots flip and the 404
