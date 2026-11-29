@@ -82,12 +82,35 @@ test("homepage and tool hub contain crawlable links to every directory tool", ()
 });
 
 test("related tool links are prerendered and preserve each calendar page year", () => {
+  // relatedTools() reads the live day and prerender rendered these pages with
+  // the build day, so both sides have to be given the same day or this compares
+  // two different contexts. It previously passed 1 January of the page's own
+  // year, which happened to agree until current-year pages began promoting the
+  // next year's printable calendar from NAVIGATION_PROMOTION_MONTH (2026-11-30,
+  // see toolDirectory.js). dist/index.html carries the build day.
+  const [, by, bm, bd] = readFileSync("dist/index.html", "utf8")
+    .match(/name="viikkonro-render-day" content="(\d{4})-(\d{2})-(\d{2})"/);
+  const buildDay = new Date(Number(by), Number(bm) - 1, Number(bd));
+  const buildYear = Number(by);
   for (const year of [2026,2027,2028]) {
     for (const path of [`/kalenteri-${year}`, `/tyopaivat-${year}`, `/palkkapaivat-${year}`]) {
       const html=readFileSync(`dist${path}.html`,"utf8");
-      for (const tool of relatedTools(path,new Date(Date.UTC(year,0,1,12)))) {
+      const tools = relatedTools(path, buildDay);
+      assert.ok(tools.length > 0, path);
+      for (const tool of tools) {
         assert.ok(html.includes(`href="${tool.to}"`), `${path}: ${tool.to}`);
         assert.ok(existsSync(`dist${tool.to}.html`), tool.to);
+        // Year preservation still binds every page that is not about the year
+        // we are currently in. Only a current-year page may point forward, and
+        // only at the next year, never at an arbitrary one.
+        const linkedYear = tool.to.match(/-(\d{4})$/);
+        if (linkedYear) {
+          const allowed = year === buildYear ? [year, year + 1] : [year];
+          assert.ok(
+            allowed.includes(Number(linkedYear[1])),
+            `${path}: ${tool.to} is outside ${allowed.join(" or ")}`,
+          );
+        }
       }
       assert.ok(html.includes('href="/laskurit"'), path);
     }

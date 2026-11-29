@@ -168,7 +168,21 @@ export function toolGroups(today) {
 export function relatedTools(pathname, today) {
   if (["/", "/laskurit"].includes(pathname)) return [];
   const pageYear = pathname.match(/-(\d{4})(?:$|-(?:alkuvuosi|loppuvuosi)$)/)?.[1];
-  const contextDate = pageYear ? new Date(Date.UTC(Number(pageYear), 0, 1, 12)) : today;
+  // A dated page is read in its own year's context, so /viikko-48-2024 keeps
+  // offering 2024 material. The exception is a page about the year we are
+  // actually in: pinning it to 1 January would hold navigationYearTargets()
+  // below NAVIGATION_PROMOTION_MONTH all year, so from October onwards a
+  // current-year page still promoted the outgoing year. That matters because
+  // this group leads with the printable calendar, and demand there is
+  // forward-looking: /tulostettava-kalenteri-2027 drew 426 clicks in the 28
+  // days to 2026-11-27 against 45 for the 2026 edition. Current-year pages
+  // therefore use the live day, which is the same hydration-safe useToday()
+  // value RelatedTools.jsx already passes in.
+  const isCurrentYearPage = pageYear && Number(pageYear) === navigationYearTargets(today).currentYear;
+  const contextDate =
+    pageYear && !isCurrentYearPage
+      ? new Date(Date.UTC(Number(pageYear), 0, 1, 12))
+      : today;
   const { currentYear: year, promotedYear } = navigationYearTargets(contextDate);
   const groups = toolGroups(contextDate);
   let group = groups.find(value => value.tools.some(tool => tool.to === pathname));
