@@ -9,7 +9,9 @@ const url = process.env.TEMPLATE_TEST_URL || "http://127.0.0.1:4173";
 const output = mkdtempSync(join(tmpdir(), "viikkonro-templates-browser-"));
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+  // Keep intercepted HTTP failures deterministic: the production service worker
+  // can otherwise serve a cached asset without reaching Playwright routing.
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true, serviceWorkers: "block" });
   page.setDefaultTimeout(15_000);
   const errors = [];
   const commands = [];
@@ -56,12 +58,19 @@ try {
   for (const name of ["template_view", "template_preview", "template_cta", "template_download"]) assert.ok(commands.some((command) => command[0] === "event" && command[1] === name), name);
   assert.ok(commands.filter((command) => command[0] === "set" && command[1].startsWith("pf_")).every((command) => ["pf_source", "pf_year", "pf_export_type"].includes(command[1])));
   // Failure and SPA fallback responses must never claim successful downloads.
-  await page.goto(url + templatePath(TEMPLATES[0]));
-  const failingAsset = `${url}/pohjat/${TEMPLATES[0].slug}/2027.csv`;
+  const sample = TEMPLATES[0];
+  const sampleCsv = sample.downloadableAssets.find((asset) => asset.format === "csv" && asset.year === sample.yearApplicability.defaultYear);
+  const failingAsset = new URL(sampleCsv.path, url).href;
   for (const status of [503, 200]) {
+    await page.goto(url + templatePath(sample));
+    await page.waitForFunction(() => window.__templateCommands.some(([command, event]) => command === "event" && event === "template_view"));
     await page.route(failingAsset, (route) => route.fulfill({ status, contentType: "text/html", body: "<!doctype html><html>Unavailable</html>" }));
     const before = await page.evaluate(() => window.__templateCommands.filter((command) => command[1] === "template_download").length);
-    await page.getByRole("link", { name: "Lataa CSV", exact: true }).click();
+    const [response] = await Promise.all([
+      page.waitForResponse((candidate) => candidate.url() === failingAsset),
+      page.getByRole("link", { name: "Lataa CSV", exact: true }).click(),
+    ]);
+    assert.equal(response.status(), status);
     await page.getByRole("status").filter({ hasText: "Lataus ei onnistunut" }).waitFor();
     assert.equal(await page.evaluate(() => window.__templateCommands.filter((command) => command[1] === "template_download").length), before);
     await page.unroute(failingAsset);

@@ -16,7 +16,7 @@ const records = (ics) => [...unfold(ics).matchAll(/BEGIN:VEVENT\r\n([\s\S]*?)END
   return { uid: /^UID:(.*)$/m.exec(body)[1].trim(), summary: /^SUMMARY:(.*)$/m.exec(body)[1].trim(), body };
 });
 try {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+  const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors = [], requests = [], downloads = [], commands = [];
@@ -61,9 +61,11 @@ try {
     form.events.push({ ...form.events[0], id: "duplicate" });
     form.seasonOn = true;
     form.season = { label: "Kesälomakausi", start: `${year}-06-01`, end: `${year}-08-31` };
-    await page.evaluate(({ key, value }) => localStorage.setItem(key, value), { key: DRAFT_KEY, value: serializeDraft(form) });
     commands.push(...await page.evaluate(() => window.__icsCommands));
-    await page.reload();
+    // Seed between documents, not over a mounted editor that may still flush its own draft.
+    await page.goto(`${url}/robots.txt`);
+    await page.evaluate(({ key, value }) => localStorage.setItem(key, value), { key: DRAFT_KEY, value: serializeDraft(form) });
+    await page.goto(`${url}/yrityskalenteri/ics`);
     await page.waitForFunction((year) => document.querySelector("#cc-year")?.value === String(year) && document.querySelector("#cc-name")?.value.startsWith("Äänekosken"), year);
     assert.equal(await page.locator("#cc-logo, #cc-color, #cc-paper").count(), 0);
     assert.equal(await page.locator(".cc-exports button.btn").count(), 1);
@@ -117,6 +119,18 @@ try {
   await page.getByRole("link", { name: "Yrityksen ICS-kalenteri ja tuontiohjeet", exact: true }).click();
   await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key))?.form.companyName === "Nopea siirtyminen Oy", DRAFT_KEY);
   assert.equal(await page.locator("#cc-name").inputValue(), "Nopea siirtyminen Oy");
+  // A full navigation uses pagehide rather than the React unmount path.
+  await page.locator("#cc-name").fill("Välitön päivitys Oy");
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector("#cc-name")?.value === "Välitön päivitys Oy");
+  // Clearing while a save is pending must never resurrect the discarded text.
+  await page.locator("#cc-name").fill("Poistettava esimerkki Oy");
+  await page.getByRole("button", { name: "Tyhjennä luonnos" }).click();
+  await page.reload();
+  await page.waitForFunction((key) => {
+    const saved = JSON.parse(localStorage.getItem(key))?.form;
+    return saved?.calendarId && saved.companyName === "" && document.querySelector("#cc-name")?.value === "";
+  }, DRAFT_KEY);
   await page.screenshot({ path: join(output, "desktop.png"), fullPage: true });
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -125,7 +139,8 @@ try {
   await page.screenshot({ path: join(output, "mobile.png"), fullPage: true });
   assert.deepEqual(errors.filter((error) => production || !error.startsWith("Hydration failed")), []);
   if (production) {
-    const staticContext = await browser.newContext({ javaScriptEnabled: false });
+    const staticContext = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: "block" });
+    await staticContext.route("**/*", route => new URL(route.request().url()).origin === new URL(url).origin ? route.continue() : route.abort());
     const staticPage = await staticContext.newPage();
     await staticPage.goto(`${url}/yrityskalenteri/ics`);
     assert.ok(await staticPage.getByRole("heading", { name: "ICS-tiedoston tuonti kalenterisovellukseen" }).isVisible());

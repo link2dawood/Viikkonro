@@ -25,6 +25,8 @@ const TEXT = {
     disclaimer: "Ei roskapostia. Voit perua tilauksen milloin tahansa.",
     successTitle: "Kiitos tilauksesta!",
     success: "Ensimmäinen viesti on lähetetty sähköpostiisi.",
+    confirmationTitle: "Vahvista tilauksesi",
+    confirmation: "Avaa sähköpostiisi lähetetty vahvistuslinkki, jotta tilaus alkaa.",
     error: "Tilaus ei onnistunut. Tarkista sähköpostiosoite ja yritä uudelleen.",
     close: "Sulje muistutusten tilaus",
     dismiss: "Ei kiitos, ehkä myöhemmin",
@@ -49,24 +51,25 @@ export default function NewsletterSignup() {
   const t = TEXT.fi;
   const excluded = ["/tietosuoja", "/kayttoehdot", "/ota-yhteytta"].includes(pathname) || pathname.startsWith("/tiimi");
   const hasTurnstile = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
+  const completed = status === "success" || status === "confirmation";
 
   useEffect(() => {
     if (!endpoint || excluded || dismissed || isSnoozed(storage()) || isSubscribed(storage())) return;
     let timer;
+    const root = document.documentElement;
+    const banner = document.querySelector(".consent");
     const schedule = () => {
       clearTimeout(timer);
-      if (document.querySelector(".consent") || document.hidden) {
+      // ConsentBanner stays mounted for hydration. Only its open state blocks signup.
+      if (root.dataset.consent === "ask" || banner?.dataset.open === "true" || document.hidden) {
         setReady(false);
         return;
       }
       timer = setTimeout(() => setReady(true), NEWSLETTER_DELAY);
     };
-    const observer = new MutationObserver((changes) => {
-      const bannerChanged = changes.some((change) => [...change.addedNodes, ...change.removedNodes]
-        .some((node) => node.nodeType === 1 && (node.matches(".consent") || node.querySelector(".consent"))));
-      if (bannerChanged) schedule();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const observer = new MutationObserver(schedule);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-consent"] });
+    if (banner) observer.observe(banner, { attributes: true, attributeFilter: ["data-open"] });
     window.addEventListener("load", schedule);
     document.addEventListener("visibilitychange", schedule);
     if (document.readyState === "complete") schedule();
@@ -101,7 +104,7 @@ export default function NewsletterSignup() {
     busy.current = true;
     setStatus("sending");
     try {
-      await requestSubscription(
+      const result = await requestSubscription(
         endpoint,
         email,
         true,
@@ -110,7 +113,7 @@ export default function NewsletterSignup() {
       );
       markSubscribed(storage());
       snooze(storage(), 365);
-      setStatus("success");
+      setStatus(result.status === "confirmation_required" ? "confirmation" : "success");
       setTimeout(() => {
         setDismissed(true);
       }, 4000);
@@ -151,7 +154,7 @@ export default function NewsletterSignup() {
       <h2 id="newsletter-title">{t.title}</h2>
       <p className="newsletter-desc">{t.body}</p>
 
-      {status !== "success" ? (
+      {!completed ? (
         <form
           id="newsletter-form"
           onSubmit={submit}
@@ -199,8 +202,8 @@ export default function NewsletterSignup() {
         <div className="newsletter-success-box" role="status" aria-live="polite">
           <span className="newsletter-success-icon" aria-hidden="true">✓</span>
           <div>
-            <strong>{t.successTitle}</strong>
-            <p>{t.success}</p>
+            <strong>{status === "confirmation" ? t.confirmationTitle : t.successTitle}</strong>
+            <p>{status === "confirmation" ? t.confirmation : t.success}</p>
           </div>
         </div>
       )}
