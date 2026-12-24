@@ -309,6 +309,15 @@ export function calendarFacts(page) {
   return facts;
 }
 
+// Two-digit dates push the "perinteet" form past 60 characters in some years,
+// which then keep the two dates alone.
+function laskiainenTitle(page, extra) {
+  const full = `Laskiainen ${page.year}: ${wdm(page.date)}, ${wdm(extra.date)} ja perinteet | Viikko Nro`;
+  return full.length <= 60
+    ? full
+    : `Laskiainen ${page.year}: ${wdm(page.date)} ja ${wdm(extra.date)} | Viikko Nro`;
+}
+
 export function observanceMeta(slug, year) {
   const page = observancePage(slug, year);
   if (!page) return null;
@@ -323,7 +332,7 @@ export function observanceMeta(slug, year) {
     page.slug === "adventti"
       ? `Adventti ${page.year}: adventtisunnuntait ja viikot | Viikko Nro`
       : page.slug === "laskiainen"
-        ? `Laskiainen ${page.year}: ${wdm(page.date)} ja ${wdm(extra.date)} | Viikko Nro`
+        ? laskiainenTitle(page, extra)
         : page.isFlagDay && withHook.length <= 60
           ? withHook
           : plain;
@@ -333,7 +342,9 @@ export function observanceMeta(slug, year) {
       : `${page.name} ${page.year} on ${whenFi(page.date)}, viikolla ${page.week}.`;
   const fmtMd = (d) => `${d.getDate()}.${d.getMonth() + 1}.`;
   const description =
-    page.slug === "isanpaiva"
+    page.slug === "laskiainen"
+      ? `Laskiaistiistai ${page.year} on ${fmtMd(extra.date)} ja laskiaissunnuntai ${fmtMd(page.date)} Ei virallinen vapaapäivä. Katso, miksi päivä vaihtuu vuosittain ja päivämäärät tuleville vuosille.`
+      : page.slug === "isanpaiva"
       ? `Milloin on isänpäivä ${page.year}? ${whenFi(page.date)}. Se kuuluu viikkoon ${page.week} ja on virallinen liputuspäivä.`
       : page.slug === "adventti"
         ? `Milloin on adventti ${page.year}? Katso kaikki adventtisunnuntait: 1. adventti ${fmtMd(page.date)}, 2. adventti ${fmtMd(page.extras[0].date)}, 3. adventti ${fmtMd(page.extras[1].date)} ja 4. adventti ${fmtMd(page.extras[2].date)}${page.year}.`

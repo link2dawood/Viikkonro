@@ -680,15 +680,15 @@ export function holidaysMeta(y) {
   };
 }
 export function workingDaysMeta(y) {
-  // The SERP answer box already states the bare count, so the title adds the
-  // thing it cannot show: the per-month breakdown WorkingDays.jsx renders as a
-  // real table. The count itself comes from workingDaySplit(), the same source
-  // calendarMeta() reads, so /tyopaivat- and /kalenteri- can never disagree.
+  // The SERP answer box already states the bare count, so the title promises
+  // what it cannot show: the per-month table and the Kela arkipäivä mode
+  // WorkingDays.jsx renders. The counts come from workingDaySplit(), the same
+  // source calendarMeta() reads, so /tyopaivat- and /kalenteri- never disagree.
   // The description keeps the "montako työpäivää" phrasing and the Kela mode.
-  const { working } = workingDaySplit(y);
+  const { working, january } = workingDaySplit(y);
   return {
-    title: `Työpäivät ${y}: ${working} päivää kuukausittain | Viikko Nro`,
-    description: `Montako työpäivää vuonna ${y}? Vuodessa on ${working} työpäivää. Katso kuukausittainen taulukko, Kelan arkipäivät, viikonloput ja arkipyhät palkanlaskentaan.`,
+    title: `Työpäivät ${y} kuukausittain + Kelan arkipäivät | Viikko Nro`,
+    description: `Montako työpäivää vuonna ${y}? Katso kuukausittainen taulukko: tammikuussa ${january} päivää, koko vuonna ${working}. Mukana Kelan arkipäivät ja arkipyhät.`,
   };
 }
 
@@ -718,16 +718,20 @@ function computeWorkingDaySplit(y) {
   let weekend = 0;
   let holiday = 0;
   let kela = 0;
+  let january = 0;
   const d = new Date(y, 0, 1);
   while (d.getFullYear() === y) {
     const dow = d.getDay();
     if (dow !== 0 && !officialSet.has(d.toDateString())) kela += 1;
     if (dow === 0 || dow === 6) weekend += 1;
     else if (officialSet.has(d.toDateString())) holiday += 1;
-    else working += 1;
+    else {
+      working += 1;
+      if (d.getMonth() === 0) january += 1;
+    }
     d.setDate(d.getDate() + 1);
   }
-  return { working, weekend, holiday, kela };
+  return { working, weekend, holiday, kela, january };
 }
 
 // Shared by WorkingDays.jsx and prerender.js so the visible FAQ and its

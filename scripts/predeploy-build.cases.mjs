@@ -364,7 +364,7 @@ test("PD-01 generates every critical SEO landing page with indexable self-canoni
     ["/mika-on-viikkonumero", /^Viikkonumero:/],
     ["/ukk", /^Viikkonumero:/],
     ["/tyopaivalaskuri", /^Työpäivälaskuri/],
-    ["/tyopaivat-2026", /^Työpäivät 2026:/],
+    ["/tyopaivat-2026", /^Työpäivät 2026 kuukausittain/],
     ["/viikko-42-2026", /^Viikko 42 2026 \(/],
   ];
 
