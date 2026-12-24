@@ -102,9 +102,13 @@
 @font-face {
   font-family: "Inter Fallback";
   src: local("Arial");
-  size-adjust: 138.27%;
-  ascent-override: 70.06%;
-  descent-override: 17.44%;
+  /* Match Arial to Inter on the Finnish homepage lead and consent copy
+     (measured text widths: 104.9% and 106.1%). A larger fallback wraps
+     the lead onto an extra line before Inter arrives. Normalize both
+     vertical overrides by the same scale to retain Inter’s line metrics. */
+  size-adjust: 105.5%;
+  ascent-override: 91.82%;
+  descent-override: 22.86%;
   line-gap-override: 0%;
 }
 @font-face {

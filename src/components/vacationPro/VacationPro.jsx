@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { openHostedCheckout } from "../../conversionMeasurement.js";
 import { trackPlatformEvent } from "../../analytics";
 import Button from "../Button";
 import Preview from "../companyCalendar/Preview";
@@ -140,7 +141,7 @@ export default function VacationPro({ today }) {
           receivePurchase(await commerce("status", { year }));
         } else {
           trackPlatformEvent("checkout_start", { product: VACATION_PRODUCT, year });
-          window.location.assign(outcome.url);
+          openHostedCheckout(outcome.url);
         }
       } catch {
         setMessage("Maksusivua ei voitu avata. Yritä uudelleen.");

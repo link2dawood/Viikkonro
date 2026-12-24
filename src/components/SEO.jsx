@@ -13,8 +13,8 @@ import { needsHeadSync, prerenderedPath, syncSeoDom } from "../data/seoDom";
 //
 // Robots meta and page-level JSON-LD are explicitly synchronized with the DOM
 // on every route transition (Finding 2 fix), ensuring that navigation between
-// indexable and noindex pages always cleans up or applies the correct
-// directives.
+// pages with and without explicit robots values always cleans up or applies
+// the correct directives.
 //
 // The one case that needs no synchronization is the very first render of a
 // page that was prerendered for this exact path: prerender.js already wrote

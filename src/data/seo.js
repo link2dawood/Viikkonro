@@ -12,86 +12,47 @@ export const SITE_URL = process.env.SITE_ORIGIN || "https://viikkonro.fi";
 
 export const DEFAULT_ROBOTS =
   "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1";
-export const NOINDEX_ROBOTS = "noindex, follow";
 
-// Extract a 4-digit calendar year from programmatic routes.
-// Returns number (e.g. 2026) or null if route is non-year.
-export function extractYearFromPath(pathname) {
-  if (!pathname || typeof pathname !== "string") return null;
-  const p = pathname.split("?")[0].replace(/\/+$/, "");
-  // e.g. /pyhat-2026/juhannus or /pyhat-2026
-  const pyhatMatch = p.match(/^\/pyhat-(\d{4})(?:\/.*)?$/);
-  if (pyhatMatch) return Number(pyhatMatch[1]);
-
-  // e.g. /viikko-5-2026, /kalenteri-2026, /kalenteri-2026-alkuvuosi, /tyopaivat-tammikuu-2026, etc.
-  const endYearMatch = p.match(/-(\d{4})(?:-(?:alkuvuosi|loppuvuosi))?$/);
-  if (endYearMatch) return Number(endYearMatch[1]);
-
-  return null;
-}
-
-// Check whether a route is indexable under the rolling Europe/Helsinki year window.
-// Programmatic routes with a year:
-//   - year inside window (currentYear - 1 through currentYear + 2) -> index, follow
-//   - year outside window -> noindex, follow
-// Non-year pages (homepage, /viikonpaiva, /tuntilaskuri, /ikalaskuri, /vuosilomalaskuri,
-// /kuinka-monta-viikkoa-vuodessa, /mika-vuosi-nyt, /ukk, etc.) are always indexable.
-export function isIndexable(p, instantOrYear = new Date()) {
-  if (!p || typeof p !== "string") return false;
+export function isIndexable(p, currentYear = new Date().getFullYear()) {
+  const week = p.match(/^\/viikko-\d+-(\d{4})$/);
+  if (week) {
+    const year = Number(week[1]);
+    return year >= PRERENDER_MIN_YEAR && year <= PRERENDER_MAX_YEAR;
+  }
+  // Named-holiday pages are the deliberately expanded content cluster: all
+  // 15 holidays across the complete 2020..current+9 publishing horizon are
+  // indexable and included in the sitemap.
+  if (/^\/pyhat-\d{4}\/[a-z0-9-]+$/.test(p)) return true;
   if (/^\/widget\b/.test(p) || p === "/404") return false;
-
-  const year = extractYearFromPath(p);
-  if (year !== null) {
-    return isIndexableYear(year, instantOrYear);
-  }
-
-  // Non-year routes are always indexable exceptions
-  return true;
+  const m = p.match(/-(\d{4})(?:-(?:alkuvuosi|loppuvuosi))?$/);
+  if (!m) return true; // static pages have no year -> always indexable
+  const y = Number(m[1]);
+  // Narrowed from currentYear-2..currentYear+4 on 2026-11-21 (user-approved
+  // thin-URL pruning), then the forward half restored on 2026-11-30 after the
+  // 28-day Search Console export was read. The archive years behaved exactly as
+  // the pruning assumed and stay out: 2024-and-earlier dated pages averaged
+  // position 14.9 with 26 clicks across 5,006 impressions, half of them on zero
+  // clicks. The future years did not: 2029-2030 averaged position 9.2 with 56
+  // clicks across 8,871 impressions, including /tulosta-2030 (19 clicks),
+  // /kalenteri-2029 (13) and /tulostettava-kalenteri-2030 (4.29% CTR, the
+  // site's best-converting cluster). Pruning those cost real pages, so the
+  // ceiling goes back to currentYear+4 while the floor stays at currentYear-1.
+  // Weeks and named holidays keep their own full-horizon windows above.
+  // Out-of-window years stay prerendered, live and crawlable with index,
+  // follow; they are excluded from the sitemap, and the later ones are
+  // reachable through LATER_YEARS_PATH below.
+  const indexMinYear = currentYear - 1;
+  const indexMaxYear = currentYear + 4;
+  return y >= indexMinYear && y <= indexMaxYear;
 }
 
-// Categorize an indexable pathname into one of the 4 sitemap groups:
-// 'calendars' (year, kalenteri, tulostettava, vuosi, kuukausi, tyopaivat, q[n] pages)
-// 'weeks' (week pages: /viikko-[n]-[year])
-// 'holidays' (pyhat, pyhapaivat, liputuspaivat, event/observance/seasonal pages)
-// 'tools' (calculators, non-year pages, hubs)
-export function sitemapCategory(pathname) {
-  if (!pathname || typeof pathname !== "string") return "tools";
-  const clean = pathname.split("?")[0].replace(/\/+$/, "") || "/";
-  if (clean.startsWith("/viikko-")) {
-    return "weeks";
-  }
-  if (
-    clean.startsWith("/kalenteri-") ||
-    clean.startsWith("/vuosi-") ||
-    clean.startsWith("/tulostettava-kalenteri-") ||
-    clean.startsWith("/tulosta-") ||
-    clean.startsWith("/kuukausi-") ||
-    clean.startsWith("/tyopaivat-") ||
-    /^\/q[1-4]-/.test(clean)
-  ) {
-    return "calendars";
-  }
-  if (
-    clean.startsWith("/pyhat-") ||
-    clean.startsWith("/pyhapaivat-") ||
-    clean.startsWith("/liputuspaivat-") ||
-    clean.startsWith("/koululomat-") ||
-    clean.startsWith("/kuun-vaiheet-") ||
-    clean.startsWith("/kesaaika-") ||
-    clean.startsWith("/palkkapaivat-") ||
-    clean.startsWith("/kelan-maksupaivat-") ||
-    clean.startsWith("/elakkeen-maksupaivat-") ||
-    /^\/(itsenaisyyspaiva|joulu|uusi-vuosi|loppiainen|joululoma|isanpaiva|aitienpaiva|ystavanpaiva|laskiainen|adventti)-/.test(clean)
-  ) {
-    return "holidays";
-  }
-  return "tools";
-}
-
-export function robotsFor(url, metaRobots, instantOrYear) {
+// No page on the site is served noindex (user-approved 2026-11-23, see
+// docs/noindex.md). An explicit metaRobots value still wins, so callers can
+// set max-snippet style directives; isIndexable() now feeds sitemap
+// membership and page-level schema only, not robots.
+export function robotsFor(url, metaRobots) {
   if (metaRobots) return metaRobots;
-  const path = url ? url.split("?")[0].replace(/^https?:\/\/[^/]+/, "") || "/" : "/";
-  return isIndexable(path, instantOrYear) ? DEFAULT_ROBOTS : NOINDEX_ROBOTS;
+  return DEFAULT_ROBOTS;
 }
 
 // Finnish date formatters live in one place (dateUtils.js). Imported with an
@@ -112,11 +73,7 @@ import {
   dateFromDayKey,
   fmtDayRangeFi,
   helsinkiDayKey,
-  helsinkiYear,
-  isIndexableYear,
 } from "../components/dateUtils.js";
-
-export { helsinkiYear, isIndexableYear };
 import { CALCULATOR_PATH, OFFSETS, offsetMeta, offsetPath } from "./dateCalculator.js";
 import { moonMeta, moonPath } from "./moonPhases.js";
 import { SUN_CITIES, SUN_HUB_PATH, sunCityMeta, sunCityPath, sunHubMeta } from "./sunCities.js";
@@ -128,6 +85,7 @@ import {
 import { holidaysInYear } from "./holidays.js";
 import { flagDaysInYear, flagDaysMeta } from "./flagDayPages.js";
 import {
+  CALENDAR_META,
   nameDayDateKeys,
   nameDayNames,
 } from "./nameDays.js";
@@ -179,6 +137,7 @@ import { CONSTRUCTION_PATH, constructionMeta } from "./constructionCalendar.js";
 import { HR_PATH, hrMeta } from "./hrCalendar.js";
 import { TEAM_PATH, teamMeta } from "./teamLeave.js";
 import { PARITY_PATH, parityMeta } from "./weekParity.js";
+import { YEAR_INDEX_PATH, yearIndexMeta } from "./yearIndexPages.js";
 import { weeksInYearMeta } from "./weeksInYearContent.js";
 import { weeksInMonthMeta } from "./weeksInMonthContent.js";
 import { fiftyThreeWeeksMeta } from "./fiftyThreeWeeksContent.js";
@@ -384,7 +343,7 @@ export function monthMeta(m, y) {
   // "Kesäkuu 2026 – ... kalenteri" title never contained the phrase at all.
   const genitiveCap = M_GENITIVE[m - 1].replace(/^./, (c) => c.toUpperCase());
   return {
-    title: `${genitiveCap} viikot ${y} – viikkonumerot | Viikko Nro`,
+    title: `${genitiveCap} viikot ${y}: viikkonumerot | Viikko Nro`,
     description: `${genitiveCap} ${y} viikkonumerot, päivämäärät, työpäivät ja arkipyhät. Lataa tulostettava kuukausikalenteri ISO 8601 -viikkonumeroilla PDF-muodossa.`,
   };
 }
@@ -547,7 +506,7 @@ export function quarterMeta(quarter, year) {
   const firstWeek = stats.weeks[0].week;
   const lastWeek = stats.weeks[stats.weeks.length - 1].week;
   return {
-    title: `Q${quarter} ${year} – viikot, työpäivät ja päivämäärät | Viikko Nro`,
+    title: `Q${quarter} ${year}: viikot, työpäivät ja päivämäärät | Viikko Nro`,
     description: `Q${quarter} ${year} (${monthNames}) sisältää viikot ${firstWeek}–${lastWeek} ja ${stats.working} työpäivää. Katso tarkat päivämäärät ja juhlapyhät.`,
   };
 }
@@ -702,21 +661,34 @@ export function yearStats(year) {
 
 export function printMeta(y) {
   const total = weeksInIsoYear(y);
+  // The title names what PrintCalendar.jsx's own <h1> and FAQ call this page:
+  // a viikkolista, weeks as rows. It previously led with "Tulostettava
+  // viikkokalenteri", which contradicted that H1 and competed for
+  // "viikkokalenteri <year>" -- the token yearMeta() is meant to own. The
+  // sibling /tulostettava-kalenteri-{y} keeps "Tulostettava kalenteri" plus
+  // its free-PDF hook, so the three print/calendar intents now lead with three
+  // different nouns: viikkolista, kalenteri, viikkokalenteri.
   return {
-    title: `Tulostettava viikkokalenteri ${y}: ${total} viikkoa | Viikko Nro`,
+    title: `Tulostettava viikkolista ${y}: ${total} viikkoa | Viikko Nro`,
     description: `Tulosta vuoden ${y} kaikki ${total} ISO-viikkoa riveittäin alkamis- ja päättymispäivineen. Tallenna viikkolista PDF-muodossa tai lataa Excel-yhteensopiva CSV.`,
   };
 }
 export function holidaysMeta(y) {
   return {
-    title: `Suomen pyhäpäivät ${y} – arkipyhät | Viikko Nro`,
+    title: `Suomen pyhäpäivät ${y}: arkipyhät | Viikko Nro`,
     description: `Suomen viralliset pyhäpäivät ${y}: päivämäärät, viikonpäivät ja viikkonumerot. Uudenvuodenpäivä, pääsiäinen, vappu, juhannus, itsenäisyyspäivä ja joulu.`,
   };
 }
 export function workingDaysMeta(y) {
+  // The SERP answer box already states the bare count, so the title adds the
+  // thing it cannot show: the per-month breakdown WorkingDays.jsx renders as a
+  // real table. The count itself comes from workingDaySplit(), the same source
+  // calendarMeta() reads, so /tyopaivat- and /kalenteri- can never disagree.
+  // The description keeps the "montako työpäivää" phrasing and the Kela mode.
+  const { working } = workingDaySplit(y);
   return {
-    title: `Työpäivät ${y}: montako työpäivää vuodessa | Viikko Nro`,
-    description: `Montako työpäivää vuonna ${y}? Työpäivät ja Kelan arkipäivät, kuukausittaiset määrät, viikonloput ja pyhäpäivät palkanlaskentaan ja suunnitteluun.`,
+    title: `Työpäivät ${y}: ${working} päivää kuukausittain | Viikko Nro`,
+    description: `Montako työpäivää vuonna ${y}? Vuodessa on ${working} työpäivää. Katso kuukausittainen taulukko, Kelan arkipäivät, viikonloput ja arkipyhät palkanlaskentaan.`,
   };
 }
 
@@ -1021,8 +993,12 @@ export const routeMeta = {
     ...parityMeta(new Date()),
     breadcrumb: "Parillinen vai pariton viikko",
   },
+  [YEAR_INDEX_PATH]: {
+    ...yearIndexMeta(new Date()),
+    breadcrumb: "Kaikki vuodet",
+  },
   "/viikko-alkaa-maanantaista": {
-    title: "Viikko alkaa maanantaista – ISO 8601 -sääntö | Viikko Nro",
+    title: "Viikko alkaa maanantaista: ISO 8601 -sääntö | Viikko Nro",
     description:
       "Lue, miksi viikko alkaa maanantaista Suomessa. ISO 8601 määrää viikon ensimmäiseksi päiväksi maanantain ja viikon 1 ensimmäisen torstain perusteella.",
     breadcrumb: "Viikko alkaa maanantaista",
@@ -1135,7 +1111,7 @@ export const routeMeta = {
     breadcrumb: "Ota yhteyttä",
   },
   "/api-playground": {
-    title: "API-kokeilu — ilmainen ISO-viikkorajapinta | Viikko Nro",
+    title: "API-kokeilu: ilmainen ISO-viikkorajapinta | Viikko Nro",
     description:
       "Kokeile Viikko Nron ilmaista ISO 8601 -rajapintaa suoraan selaimessa. Ei kirjautumista eikä käyttörajoja. Sisältää cURL-, JavaScript-, PHP- ja Python-esimerkit.",
     breadcrumb: "API-kokeilu",
@@ -1200,28 +1176,28 @@ export const routeMeta = {
     breadcrumb: "Laskurit",
   },
   "/paivamaara-viikoksi": {
-    title: "Päivämäärästä viikkonumeroon – viikkolaskuri | Viikko Nro",
+    title: "Päivämäärästä viikkonumeroon: viikkolaskuri | Viikko Nro",
     description:
       "Selvitä minkä tahansa päivämäärän viikkonumero ISO 8601 -standardin mukaan. Syötä päivä ja näe heti viikko, viikonpäivä ja viikon päivämäärät.",
     breadcrumb: "Päivämäärästä viikkoon",
     breadcrumbParent: { name: "Laskurit", path: "/laskurit" },
   },
   "/viikko-paivamaaraksi": {
-    title: "Viikosta päivämääräksi – viikon päivämäärät | Viikko Nro",
+    title: "Viikosta päivämääräksi: viikon päivämäärät | Viikko Nro",
     description:
       "Syötä viikkonumero ja vuosi, niin näet viikon alkamis- ja päättymispäivän sekä kaikki viikonpäivät. ISO 8601 -viikkolaskuri.",
     breadcrumb: "Viikosta päivämääräksi",
     breadcrumbParent: { name: "Laskurit", path: "/laskurit" },
   },
   "/tyopaivalaskuri": {
-    title: "Työpäivälaskuri – työpäivien määrä | Viikko Nro",
+    title: "Työpäivälaskuri: työpäivien määrä | Viikko Nro",
     description:
       "Laske työpäivien määrä kahden päivämäärän välillä, viikonloput ja Suomen arkipyhät huomioiden. Hyödyksi palkanlaskentaan ja projektien suunnitteluun.",
     breadcrumb: "Työpäivälaskuri",
     breadcrumbParent: { name: "Laskurit", path: "/laskurit" },
   },
   "/paivien-erotus": {
-    title: "Päivien erotus – montako päivää välissä | Viikko Nro",
+    title: "Päivien erotus: montako päivää välissä | Viikko Nro",
     description:
       "Laske montako päivää, viikkoa ja työpäivää kahden päivämäärän välillä on. Ilmainen päivälaskuri.",
     breadcrumb: "Päivien erotus",
@@ -1364,6 +1340,9 @@ export function sitemapEntries(year) {
     { path: "/", changefreq: "daily", priority: "1.0" },
     { path: "/mika-on-viikkonumero", changefreq: "monthly", priority: "0.8" },
     { path: PARITY_PATH, changefreq: "weekly", priority: "0.8" },
+    // Year index hub: the crawl path to every year outside the indexable
+    // window (see yearIndexPages.js). Indexable itself - no year in the slug.
+    { path: YEAR_INDEX_PATH, changefreq: "monthly", priority: "0.7" },
     { path: "/viikko-alkaa-maanantaista", changefreq: "monthly", priority: "0.7" },
     { path: "/kuinka-monta-viikkoa-vuodessa", changefreq: "monthly", priority: "0.8" },
     { path: "/kuinka-monta-viikkoa-kuukaudessa", changefreq: "monthly", priority: "0.8" },
@@ -1435,7 +1414,7 @@ export function sitemapEntries(year) {
   // STEP 5 of the koululomat trust redesign: sitemap inclusion follows the
   // page's computed confidence tier, not just "does a page exist for this
   // year" — a Tier B (estimated) or Tier C page must never appear here, even
-  // though it's still reachable/prerendered (noindex,follow, not gone).
+  // though it's still reachable/prerendered (out of the sitemap, not gone).
   for (const schoolYear of schoolHolidayYears) {
     if (pageConfidenceTier(schoolYear) !== CONFIDENCE.CONFIRMED) continue;
     entries.push({
@@ -1697,6 +1676,16 @@ export function metaFor(url) {
 // Ordered breadcrumb trail for a route (home is position 1). Powers the
 // BreadcrumbList JSON-LD and mirrors the visible "Etusivu / …" breadcrumb on
 // each page, including the 3-level trails on week/month pages.
+// The name-day hub is a real destination only once the almanac is complete.
+// Until then NameDayName/NameDaysDate render "Nimipäivät" as plain text, so the
+// trail must carry no path either: a BreadcrumbList that links a level the page
+// shows as text contradicts the rendered breadcrumb Google is asked to match.
+function nameDayHubCrumb() {
+  return CALENDAR_META.complete
+    ? { name: "Nimipäivät", path: "/nimipaivat/tanaan" }
+    : { name: "Nimipäivät" };
+}
+
 export function breadcrumbTrail(url) {
   const home = { name: "Etusivu", path: "/" };
   if (routeMeta[url] && routeMeta[url].breadcrumb) {
@@ -1720,34 +1709,34 @@ export function breadcrumbTrail(url) {
   if ((m = url.match(/^\/nimipaiva\/([a-z0-9-]+)$/))) {
     const page = nameDayNamePage(m[1]);
     if (!page) return null;
-    return [home, { name: "Nimipäivät", path: "/nimipaivat/tanaan" }, { name: page.name, path: url }];
+    return [home, nameDayHubCrumb(), { name: page.name, path: url }];
   }
   if ((m = url.match(/^\/nimipaivat\/(\d{2}-\d{2})$/))) {
     const page = nameDayDatePage(m[1]);
     if (!page) return null;
-    return [home, { name: "Nimipäivät", path: "/nimipaivat/tanaan" }, { name: fmtFullFi(page.date), path: url }];
+    return [home, nameDayHubCrumb(), { name: fmtFullFi(page.date), path: url }];
   }
   if ((m = url.match(/^\/vuosi-(\d+)$/))) {
-    return [home, { name: m[1], path: url }];
+    return [home, { name: `Viikot ${m[1]}`, path: url }];
   }
   if ((m = url.match(/^\/viikko-(\d+)-(\d+)$/))) {
     return [
       home,
-      { name: m[2], path: `/vuosi-${m[2]}` },
+      { name: `Viikot ${m[2]}`, path: `/vuosi-${m[2]}` },
       { name: `Viikko ${m[1]}`, path: url },
     ];
   }
   if ((m = url.match(/^\/kuukausi-(\d+)-(\d+)$/))) {
     return [
       home,
-      { name: m[2], path: `/vuosi-${m[2]}` },
+      { name: `Viikot ${m[2]}`, path: `/vuosi-${m[2]}` },
       { name: M_FULL[+m[1] - 1], path: url },
     ];
   }
   if ((m = url.match(/^\/q([1-4])-(\d+)$/))) {
     return [
       home,
-      { name: m[2], path: `/vuosi-${m[2]}` },
+      { name: `Viikot ${m[2]}`, path: `/vuosi-${m[2]}` },
       { name: `Q${m[1]} ${m[2]}`, path: url },
     ];
   }
@@ -1755,20 +1744,20 @@ export function breadcrumbTrail(url) {
     return [
       home,
       { name: `Kalenteri ${m[1]}`, path: `/kalenteri-${m[1]}` },
-      { name: `Tulostettava viikkokalenteri ${m[1]}`, path: url },
+      { name: `Tulostettava viikkolista ${m[1]}`, path: url },
     ];
   }
   if ((m = url.match(/^\/pyhapaivat-(\d+)$/))) {
     return [
       home,
-      { name: m[1], path: `/vuosi-${m[1]}` },
+      { name: `Viikot ${m[1]}`, path: `/vuosi-${m[1]}` },
       { name: `Pyhäpäivät ${m[1]}`, path: url },
     ];
   }
   if ((m = url.match(/^\/liputuspaivat-(\d+)$/))) {
     return [
       home,
-      { name: m[1], path: `/vuosi-${m[1]}` },
+      { name: `Viikot ${m[1]}`, path: `/vuosi-${m[1]}` },
       { name: `Liputuspäivät ${m[1]}`, path: url },
     ];
   }

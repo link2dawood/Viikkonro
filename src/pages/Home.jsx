@@ -8,8 +8,10 @@ import WeeksOfMonth from "../components/WeeksOfMonth";
 import YearsWeek from "../components/YearsWeek";
 import QuickLinks from "../components/QuickLinks";
 import Information from "../components/Information";
+import SisterSites from "../components/SisterSites";
 import AppsPromo from "../components/AppsPromo";
 import SeasonYear from "../components/SeasonYear";
+import UpcomingEvents from "../components/UpcomingEvents";
 import WeekParity from "../components/WeekParity";
 import ToolDirectory from "../components/ToolDirectory";
 import AdSlot from "../components/AdSlot";
@@ -30,10 +32,13 @@ const Home = () => {
       <div className="app">
         <Weekcounter lead={meta.lead} />
         <SeasonYear />
+        <UpcomingEvents />
         <WeekParity />
-        {/* Top slot sits after the live week answer and the parity answer, not
-            above them: the week number is what the page exists to answer and
-            what it ranks for, so it stays first on screen. */}
+        {/* First of four slots. It sits after the live week answer and the
+            parity answer, not above them: the week number is what the page
+            exists to answer and what it ranks for, so it stays first on
+            screen. The other three follow the search tool, the browse lists
+            and the tool directory, so a content block separates each pair. */}
         <AdSlot placement="home-after-answer" />
         <WeeklySearch />
         <AdSlot placement="home-after-search" />
@@ -41,9 +46,14 @@ const Home = () => {
         <YearsWeek />
         <AdSlot placement="home-after-browse" />
         <Information />
+        {/* Sister-language week-number sites. Placed straight after the
+            ISO 8601 explainer, which is where the page already talks about
+            how other countries number their weeks. */}
+        <SisterSites />
         <AppsPromo />
         <QuickLinks />
         <ToolDirectory />
+        <AdSlot placement="home-before-faq" />
         <FAQ />
       </div>
     </>

@@ -62,7 +62,7 @@ describe("service worker runtime events", () => {
     };
     mockCaches = {
       open: vi.fn().mockResolvedValue(mockCache),
-      keys: vi.fn().mockResolvedValue(["old-cache-v0", "iso-week-number-cache-v2"]),
+      keys: vi.fn().mockResolvedValue(["old-cache-v0", "iso-week-number-cache-v2", "iso-week-number-cache-v3"]),
       delete: vi.fn().mockResolvedValue(true),
       match: vi.fn(),
     };
@@ -129,34 +129,104 @@ describe("service worker runtime events", () => {
 
     expect(mockCaches.keys).toHaveBeenCalled();
     expect(mockCaches.delete).toHaveBeenCalledWith("old-cache-v0");
-    expect(mockCaches.delete).not.toHaveBeenCalledWith("iso-week-number-cache-v2");
+    expect(mockCaches.delete).toHaveBeenCalledWith("iso-week-number-cache-v2");
+    expect(mockCaches.delete).not.toHaveBeenCalledWith("iso-week-number-cache-v3");
   });
 
-  it("serves from cache first, and falls back to network when not in cache", async () => {
+  it("serves documents from the network first and refreshes the cached copy", async () => {
     const swContent = fs.readFileSync(swPath, "utf-8");
     const runSw = new Function("self", "caches", swContent);
     runSw(globalThis.self, globalThis.caches);
 
     expect(listeners.fetch).toBeDefined();
 
-    // 1. Cache hit test
-    const mockCachedResponse = { status: 200, body: "from-cache" };
-    mockCaches.match.mockResolvedValueOnce(mockCachedResponse);
+    // A document must never be answered from cache while the network is up:
+    // every page embeds the current week number and today's date.
+    const staleCachedResponse = { status: 200, body: "stale-week-45" };
+    mockCaches.match.mockResolvedValue(staleCachedResponse);
 
-    let respondPromise1;
-    const fetchEvent1 = {
+    const freshResponse = {
+      status: 200,
+      type: "basic",
+      clone: vi.fn().mockReturnValue({ status: 200, body: "fresh-week-48" }),
+    };
+    globalThis.fetch = vi.fn().mockResolvedValueOnce(freshResponse);
+
+    let respondPromise;
+    const fetchEvent = {
       request: { url: "https://viikkonro.fi/", method: "GET" },
       respondWith: vi.fn((promise) => {
-        respondPromise1 = promise;
+        respondPromise = promise;
       }),
     };
 
-    listeners.fetch(fetchEvent1);
-    const result1 = await respondPromise1;
-    expect(result1).toBe(mockCachedResponse);
+    listeners.fetch(fetchEvent);
+    const result = await respondPromise;
 
-    // 2. Cache miss -> network fallback
-    mockCaches.match.mockResolvedValueOnce(null);
+    expect(globalThis.fetch).toHaveBeenCalledWith(fetchEvent.request);
+    expect(result).toBe(freshResponse);
+    expect(result).not.toBe(staleCachedResponse);
+    expect(mockCache.put).toHaveBeenCalled();
+  });
+
+  it("treats extensionless prerendered routes as documents", async () => {
+    const swContent = fs.readFileSync(swPath, "utf-8");
+    const runSw = new Function("self", "caches", swContent);
+    runSw(globalThis.self, globalThis.caches);
+
+    mockCaches.match.mockResolvedValue({ status: 200, body: "stale" });
+    const freshResponse = {
+      status: 200,
+      type: "basic",
+      clone: vi.fn().mockReturnValue({ status: 200 }),
+    };
+    globalThis.fetch = vi.fn().mockResolvedValue(freshResponse);
+
+    for (const url of [
+      "https://viikkonro.fi/viikko-48-2026",
+      "https://viikkonro.fi/nimipaivat/tanaan",
+      "https://viikkonro.fi/index.html",
+    ]) {
+      let respondPromise;
+      const fetchEvent = {
+        request: { url, method: "GET" },
+        respondWith: vi.fn((promise) => {
+          respondPromise = promise;
+        }),
+      };
+      listeners.fetch(fetchEvent);
+      expect(await respondPromise).toBe(freshResponse);
+    }
+  });
+
+  it("serves hashed build assets from cache without hitting the network", async () => {
+    const swContent = fs.readFileSync(swPath, "utf-8");
+    const runSw = new Function("self", "caches", swContent);
+    runSw(globalThis.self, globalThis.caches);
+
+    const cachedAsset = { status: 200, body: "hashed-bundle" };
+    mockCaches.match.mockResolvedValue(cachedAsset);
+    globalThis.fetch = vi.fn();
+
+    let respondPromise;
+    const fetchEvent = {
+      request: { url: "https://viikkonro.fi/assets/react-YIniwMeJ.js", method: "GET" },
+      respondWith: vi.fn((promise) => {
+        respondPromise = promise;
+      }),
+    };
+
+    listeners.fetch(fetchEvent);
+    expect(await respondPromise).toBe(cachedAsset);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it("fetches an uncached document from the network", async () => {
+    const swContent = fs.readFileSync(swPath, "utf-8");
+    const runSw = new Function("self", "caches", swContent);
+    runSw(globalThis.self, globalThis.caches);
+
+    mockCaches.match.mockResolvedValue(null);
     const mockNetworkResponse = {
       status: 200,
       type: "basic",
@@ -164,18 +234,18 @@ describe("service worker runtime events", () => {
     };
     globalThis.fetch = vi.fn().mockResolvedValueOnce(mockNetworkResponse);
 
-    let respondPromise2;
-    const fetchEvent2 = {
+    let respondPromise;
+    const fetchEvent = {
       request: { url: "https://viikkonro.fi/about", method: "GET" },
       respondWith: vi.fn((promise) => {
-        respondPromise2 = promise;
+        respondPromise = promise;
       }),
     };
 
-    listeners.fetch(fetchEvent2);
-    const result2 = await respondPromise2;
-    expect(globalThis.fetch).toHaveBeenCalledWith(fetchEvent2.request);
-    expect(result2).toBe(mockNetworkResponse);
+    listeners.fetch(fetchEvent);
+    const result = await respondPromise;
+    expect(globalThis.fetch).toHaveBeenCalledWith(fetchEvent.request);
+    expect(result).toBe(mockNetworkResponse);
   });
 
   it("bypasses API and cross-origin requests", () => {

@@ -17,11 +17,14 @@ import {
   holidayPageMeta,
   holidayWeekLinks,
   juhannusPlanning,
+  loppiainenBridge,
+  seasonalLandingFor,
   vappuPlanning,
 } from "../data/holidayPages";
 import { HOLIDAY_LEGAL_BASIS } from "../data/holidays";
 import { canonicalFor, CONTENT_UPDATED_FI } from "../data/seo";
 import { CONFIDENCE, pageConfidenceTier } from "../data/schoolHolidayPages";
+import UpcomingCalendarPromo from "../components/UpcomingCalendarPromo";
 import NotFound from "./NotFound";
 
 const NamedHoliday = () => {
@@ -36,6 +39,8 @@ const NamedHoliday = () => {
   // Shared with prerender.js's structured-data `mentions` so the visible
   // links and the schema references point at exactly the same URLs.
   const links = holidayWeekLinks(page);
+  // The richer seasonal landing page for this holiday, where one exists.
+  const landing = seasonalLandingFor(page);
   // Only stated for the 2 of 15 holidays with an independently confirmed,
   // holiday-specific Finlex citation (see HOLIDAY_LEGAL_BASIS) — the other
   // 13 fall under the Church Act or a different instrument not individually
@@ -45,13 +50,14 @@ const NamedHoliday = () => {
   const vappu = vappuPlanning(page);
   const helatorstai = helatorstaiPlanning(page);
   const juhannus = juhannusPlanning(page);
+  const bridge = loppiainenBridge(page);
 
   return (
     <section className="app">
       <SEO {...meta} canonical={canonicalFor(page.path)} />
       <div className="breadcrumb">
-        <Link to="/">Etusivu</Link> ›{" "}
-        <Link to={`/pyhapaivat-${page.year}`}>Pyhäpäivät {page.year}</Link> ›{" "}
+        <Link to="/">Etusivu</Link> /{" "}
+        <Link to={`/pyhapaivat-${page.year}`}>Pyhäpäivät {page.year}</Link> /{" "}
         {page.displayName}
       </div>
 
@@ -123,6 +129,27 @@ const NamedHoliday = () => {
           </>
         )}
 
+        {bridge && (
+          <>
+            <h2>Loppiainen {page.year}: 6 päivää vapaata kahdella lomapäivällä</h2>
+            <p>
+              Uudenvuodenpäivä 1.1.{page.year} on perjantai ja loppiainen 6.1. keskiviikko.
+              Kun otat vapaaksi maanantain 4.1. ja tiistain 5.1., olet vapaalla yhtäjaksoisesti
+              perjantaista 1.1. keskiviikkoon 6.1. Ottamalla vapaaksi myös 7.-8.1. vapaa jatkuu
+              sunnuntaihin 10.1., yhteensä 10 päivää. Luvut koskevat maanantaista perjantaihin
+              tehtävää työviikkoa.
+            </p>
+            {landing && (
+              <p>
+                Katso myös kauppojen aukioloajat:{" "}
+                <Link to={landing.path}>{landing.label}</Link>.
+              </p>
+            )}
+          </>
+        )}
+
+        <AdSlot placement="holiday-mid-1" />
+
         <h2>Mille viikolle {page.displayName.toLowerCase()} {page.year} osuu?</h2>
         <p>
           Päivä kuuluu ISO 8601 -kalenterissa{" "}
@@ -133,6 +160,8 @@ const NamedHoliday = () => {
           <Link to={links.month.path}>{links.month.label} viikot kokonaisuudessaan</Link>.
         </p>
 
+        <AdSlot placement="holiday-mid-2" />
+
         <h2>Onko {page.displayName.toLowerCase()} virallinen pyhäpäivä?</h2>
         <p>
           {page.official
@@ -141,6 +170,8 @@ const NamedHoliday = () => {
           {" "}Kaikki vuoden päivät ja niiden asema löytyvät{" "}
           <Link to={`/pyhapaivat-${page.year}`}>pyhäpäivien {page.year} listasta</Link>.
         </p>
+
+        <AdSlot placement="holiday-tail" />
 
         <h2>Miten {page.displayName.toLowerCase()} päivämäärä määräytyy?</h2>
         <p>{page.rule}</p>
@@ -282,6 +313,8 @@ const NamedHoliday = () => {
           </>
         )}
 
+        <UpcomingCalendarPromo />
+
         <h2>Usein kysyttyä: {page.displayName.toLowerCase()}</h2>
         <div className="faq-list">
           {faqs.map((item) => (
@@ -293,7 +326,13 @@ const NamedHoliday = () => {
         </div>
 
         <p>
-          Katso myös <Link to={`/kalenteri-${page.year}`}>kalenteri {page.year}</Link>,{" "}
+          Katso myös{" "}
+          {landing && (
+            <>
+              <Link to={landing.path}>{landing.label}</Link>,{" "}
+            </>
+          )}
+          <Link to={`/kalenteri-${page.year}`}>kalenteri {page.year}</Link>,{" "}
           <Link to={`/pyhapaivat-${page.year}`}>kaikki pyhäpäivät {page.year}</Link>,{" "}
           <Link to={`/liputuspaivat-${page.year}`}>liputuspäivät {page.year}</Link>,{" "}
           {pageConfidenceTier(page.year) === CONFIDENCE.CONFIRMED && (

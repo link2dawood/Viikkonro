@@ -60,7 +60,14 @@ export function saveConsent(analytics, store = storage(), now = new Date()) {
 // Tell both analytics services. Advertising consent remains with Google's CMP.
 // `revoked` = the visitor had granted and now declined, in
 // which case Clarity's cookies are also erased (Consent API v1 call).
+let deniedOnPage = false;
+export function analyticsChoiceGranted() {
+  // A failed write must not resurrect a previously stored grant after revocation.
+  return !deniedOnPage && readConsent()?.analytics === true;
+}
+
 export function applyConsent(analytics, { revoked = false } = {}) {
+  deniedOnPage = analytics !== true;
   clarity("consentv2", { ad_Storage: "denied", analytics_Storage: analytics ? "granted" : "denied" });
   if (typeof window !== "undefined" && typeof window.gtag === "function") {
     window.gtag("consent", "update", { analytics_storage: analytics ? "granted" : "denied" });

@@ -17,6 +17,7 @@ import {
   getClient,
   isoDateDaysAgo,
 } from "./gscClient.js";
+import { evaluateTrafficDay } from "./gscTraffic.js";
 
 // Which service account the key belongs to (client_email is an identifier,
 // not a credential): the address to add in Search Console.
@@ -120,8 +121,10 @@ async function inspect() {
 async function traffic() {
   const client = await getClient();
   const impressionsMin = Number(process.env.GSC_IMPRESSIONS_MIN || 3500);
-  const impressionsMax = Number(process.env.GSC_IMPRESSIONS_MAX || 5500);
   const clicksMin = Number(process.env.GSC_CLICKS_MIN || 30);
+  if (![impressionsMin, clicksMin].every(n => Number.isSafeInteger(n) && n >= 1)) {
+    throw new Error("GSC traffic minimums must be positive whole numbers.");
+  }
   const url = `${API}/searchAnalytics/query`;
 
   // Search Console normally finalizes data after 2–3 days. Query a wider
@@ -149,30 +152,19 @@ async function traffic() {
   }
 
   console.log(
-    `Target: ${impressionsMin}–${impressionsMax} impressions/day; at least ${clicksMin} clicks/day`,
+    `Minimum per day: ${impressionsMin} impressions, ${clicksMin} clicks`,
   );
   console.log("Date        Clicks  Impressions  CTR     Position  Status");
 
   const failures = [];
   for (const row of rows) {
     const date = row.keys[0];
-    const impressionOk =
-      row.impressions >= impressionsMin && row.impressions <= impressionsMax;
-    const clickOk = row.clicks >= clicksMin;
-    const status = impressionOk && clickOk ? "OK" : "OUTSIDE TARGET";
+    const dailyFailures = evaluateTrafficDay(row, { impressionsMin, clicksMin });
+    const status = dailyFailures.length ? "BELOW MINIMUM" : "OK";
     console.log(
       `${date}  ${String(Math.round(row.clicks)).padStart(6)}  ${String(Math.round(row.impressions)).padStart(11)}  ${(row.ctr * 100).toFixed(2).padStart(5)}%  ${row.position.toFixed(1).padStart(8)}  ${status}`,
     );
-    if (!impressionOk) {
-      failures.push(
-        `${date}: ${Math.round(row.impressions)} impressions (target ${impressionsMin}–${impressionsMax})`,
-      );
-    }
-    if (!clickOk) {
-      failures.push(
-        `${date}: ${Math.round(row.clicks)} clicks (minimum ${clicksMin})`,
-      );
-    }
+    failures.push(...dailyFailures);
   }
 
   const totals = rows.reduce(

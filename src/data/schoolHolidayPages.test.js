@@ -57,6 +57,40 @@ describe("school holiday landing-page data", () => {
     });
   });
 
+  it("quotes every city in the 2027 description against its real week", () => {
+    // The description names cities by search demand rather than data order, so
+    // the one risk is quoting a city against a week it is not in. Parse the
+    // rendered description back and check each claim against the source data.
+    const page = schoolHolidayPage(2027);
+    const description = schoolHolidayMeta(2027).description;
+    const claims = [...description.matchAll(/([A-ZÅÄÖ][a-zåäö]+(?: ja [A-ZÅÄÖ][a-zåäö]+)*) viikolla (\d+)/g)];
+    expect(claims.length).toBe(page.winter.length);
+    for (const [, who, week] of claims) {
+      const group = page.winter.find((g) => g.week === Number(week));
+      expect(group, `week ${week} exists`).toBeTruthy();
+      for (const city of who.split(" ja ")) {
+        expect(group.cities, `${city} is in week ${week}`).toContain(city);
+      }
+    }
+    // Every start date quoted must be that group's own start date.
+    for (const group of page.winter) {
+      const stamp = `${group.startDate.getDate()}.${group.startDate.getMonth() + 1}.`;
+      expect(description).toContain(`viikolla ${group.week} (${stamp})`);
+    }
+  });
+
+  it("leads the 2027 title and description with hiihtoloma, not talviloma", () => {
+    // 6,040 impressions across hiihtoloma variants against 244 for talviloma
+    // (Search Console, 28 days to 2026-11-27). Leading with the minority term
+    // is what this page did before 2026-11-30.
+    const meta = schoolHolidayMeta(2027);
+    expect(meta.title.startsWith("Hiihtoloma 2027")).toBe(true);
+    expect(meta.description.startsWith("Hiihtoloma 2027")).toBe(true);
+    expect(meta.title.length).toBeLessThanOrEqual(60);
+    expect(meta.description.length).toBeGreaterThanOrEqual(140);
+    expect(meta.description.length).toBeLessThanOrEqual(160);
+  });
+
   it("provides six FAQs and snippet-length metadata", () => {
     expect(schoolHolidayFaqs(2027)).toHaveLength(6);
     for (const year of schoolHolidayYears) {

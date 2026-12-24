@@ -4,6 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter } from "react-router-dom";
 import WeekToDate from "./WeekToDate.jsx";
+import { PRERENDER_MAX_YEAR } from "../components/dateUtils.js";
+
+// The horizon moves every 1 January, so the out-of-range year is derived from it.
+const BEYOND = PRERENDER_MAX_YEAR + 1;
+const WEEK_LINK_BEYOND = new RegExp(`href="/viikko-\\d+-${BEYOND}"`);
 import { computeWeekToDate } from "../data/weekToDate.js";
 
 describe("WeekToDate calculator", () => {
@@ -80,12 +85,12 @@ describe("WeekToDate calculator", () => {
       const futureHtml = renderToStaticMarkup(
         <HelmetProvider>
           <MemoryRouter>
-            <WeekToDate initialWeek="1" initialYear="2036" />
+            <WeekToDate initialWeek="1" initialYear={String(BEYOND)} />
           </MemoryRouter>
         </HelmetProvider>
       );
-      expect(futureHtml).toContain("Viikko 1/2036");
-      expect(futureHtml).not.toContain('href="/viikko-1-2036"');
+      expect(futureHtml).toContain(`Viikko 1/${BEYOND}`);
+      expect(futureHtml).not.toMatch(WEEK_LINK_BEYOND);
 
       const validHtml = renderToStaticMarkup(
         <HelmetProvider>

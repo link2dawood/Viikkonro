@@ -59,3 +59,31 @@ describe("shared homepage tool directory", () => {
     expect(html).toContain("noprint");
   });
 });
+
+describe("related tools promote the year people are searching for", () => {
+  // The kalenterit group leads with the printable calendar because it is the
+  // best-converting page on the site (13.46% CTR) and this group is the
+  // fallback for every week, month, year and holiday page. Which *edition* it
+  // offers is the point: /tulostettava-kalenteri-2027 drew 426 clicks in the
+  // 28 days to 2026-11-27 against 45 for the 2026 one.
+  const inNovember = new Date(2026, 10, 29);
+
+  it("offers next year's printable calendar on a current-year page", () => {
+    for (const path of ["/viikko-48-2026", "/kuukausi-12-2026", "/vuosi-2026"]) {
+      expect(relatedTools(path, inNovember)[0].to, path).toBe("/tulostettava-kalenteri-2027");
+    }
+  });
+
+  it("keeps an archive or future page in its own year", () => {
+    expect(relatedTools("/viikko-48-2024", inNovember)[0].to).toBe("/tulostettava-kalenteri-2024");
+    expect(relatedTools("/vuosi-2030", inNovember)[0].to).toBe("/tulostettava-kalenteri-2030");
+  });
+
+  it("does not promote next year before the navigation switch month", () => {
+    // NAVIGATION_PROMOTION_MONTH is 10, so a current-year page read in spring
+    // still offers the current edition.
+    expect(relatedTools("/viikko-20-2026", new Date(2026, 3, 15))[0].to).toBe(
+      "/tulostettava-kalenteri-2026",
+    );
+  });
+});

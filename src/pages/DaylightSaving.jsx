@@ -9,6 +9,7 @@ import {
 import SEO from "../components/SEO";
 import AdSlot from "../components/AdSlot";
 import QuickFacts from "../components/QuickFacts";
+import UpcomingCalendarPromo from "../components/UpcomingCalendarPromo";
 import { canonicalFor } from "../data/seo";
 import { dstChanges, dstFaqs, dstMeta } from "../data/dstPages";
 
@@ -85,6 +86,10 @@ const DaylightSaving = ({ year }) => {
 
       <AdSlot placement="dst-after-facts" />
 
+      <UpcomingCalendarPromo />
+
+      <AdSlot placement="dst-mid-2" />
+
       <section className="prose">
         <h2>Usein kysytyt kysymykset</h2>
         {faqs.map((item, index) => (
@@ -95,6 +100,8 @@ const DaylightSaving = ({ year }) => {
         ))}
       </section>
 
+      <AdSlot placement="dst-mid-1" />
+
       <p>
         Katso myös <Link to={`/vuosi-${y}`}>vuoden {y} viikkonumerot</Link>,{" "}
         <Link to={`/kalenteri-${y}`}>kalenteri {y}</Link>,{" "}
@@ -102,6 +109,8 @@ const DaylightSaving = ({ year }) => {
         <Link to="/auringonlasku">auringonnousu ja -lasku</Link> ja{" "}
         <Link to={`/pyhapaivat-${y}`}>pyhäpäivät {y}</Link>.
       </p>
+
+      <AdSlot placement="dst-tail" />
 
       <div className="prevnext">
         {y - 1 >= YEAR_MIN && (

@@ -64,7 +64,7 @@ function movedList(rows) {
 export function paydayMeta(year) {
   const moved15 = paydaysInYear(year, DEFAULT_PAYDAY).filter((r) => r.moved).length;
   return {
-    title: `Palkkapäivät ${year} – milloin palkka tulee | Viikko Nro`,
+    title: `Palkkapäivät ${year}: milloin palkka tulee | Viikko Nro`,
     description: `Palkkapäivät ${year} kuukausittain. Kun palkkapäivä osuu viikonloppuun tai arkipyhään, palkka maksetaan edellisenä pankkipäivänä – 15. päivä siirtyy ${moved15} kertaa.`,
   };
 }

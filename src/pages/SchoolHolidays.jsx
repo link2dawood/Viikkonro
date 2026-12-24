@@ -106,11 +106,11 @@ const SchoolHolidays = ({ year }) => {
         <Link to="/">Etusivu</Link> / Koululomat {selectedYear}
       </div>
 
-      <h1>Koululomat {selectedYear}: syysloma ja hiihtoloma</h1>
+      <h1>Koululomat {selectedYear}: hiihtoloma ja syysloma</h1>
 
       <div className="prose">
         {/* STEP 4: Tier B pages must show this exact sentence, visibly, not
-            just in the (noindexed) meta description. */}
+            just in the meta description. */}
         {tier !== CONFIDENCE.CONFIRMED && (
           <div className="notice">
             <strong>
@@ -169,7 +169,7 @@ const SchoolHolidays = ({ year }) => {
 
         {selectedYear === 2027 && (
           <div className="table-wrap">
-            <h2>Talvilomaviikot 2027 alueittain (alue 1, alue 2 ja alue 3)</h2>
+            <h2>Hiihtoloma 2027 alueittain: viikot 8, 9 ja 10</h2>
             <p>
               Suomessa koulujen talviloma (hiihtoloma) on jaettu kolmeen alueeseen porrastetusti helmikuun lopulta maaliskuun puoliväliin:
             </p>
@@ -218,6 +218,8 @@ const SchoolHolidays = ({ year }) => {
           </div>
         )}
 
+        <AdSlot placement="school-holidays-mid-1" />
+
         <h2>Milloin hiihtoloma {selectedYear} on?</h2>
         <p>
           Talviloma porrastetaan kolmen viikon jaksolle. Jokainen taulukon rivi
@@ -230,6 +232,8 @@ const SchoolHolidays = ({ year }) => {
           year={selectedYear}
           label="Hiihtolomaviikko"
         />
+
+        <AdSlot placement="school-holidays-mid-2" />
 
         <h2>Milloin syysloma {selectedYear} on?</h2>
         <p className="answer-sentence">
@@ -256,6 +260,8 @@ const SchoolHolidays = ({ year }) => {
             työpäivää. Varmista lopullinen tieto kunnan sivulta tai Wilmasta.
           </p>
         </div>
+
+        <AdSlot placement="school-holidays-tail" />
 
         <h2>Muut koululomien ajankohdat vuonna {selectedYear}</h2>
         <ul>

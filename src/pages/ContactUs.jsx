@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { acceptedContact } from "../conversionMeasurement.js";
 import SEO from "../components/SEO";
 import SocialLinks from "../components/SocialLinks";
 import { routeMeta } from "../data/seo";
@@ -165,9 +166,7 @@ function ContactUs() {
         }),
       });
 
-      const data = await res.json();
-
-      if (res.ok && data.success) {
+      if (await acceptedContact(res)) {
         // Record this successful send for the rate limiter
         writeSubmits([...recent, now]);
         setStatus({ type: "success", message: "Kiitos! Viestisi on lähetetty." });

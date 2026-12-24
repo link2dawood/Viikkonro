@@ -5,24 +5,17 @@ import { growthIntent } from "../src/platform/growth.js";
 import { toolGroups, relatedTools } from "../src/data/toolDirectory.js";
 import { dateFromDayKey } from "../src/components/dateUtils.js";
 import { pageTopic, PAGE_TOPICS, TOPIC_CONTENT_UPDATED } from "../src/data/pageTopics.js";
+import { readSitemapSet } from "./sitemap-set.mjs";
 
-function readAllSitemapUrls() {
-  const sitemap = readFileSync("dist/sitemap.xml", "utf8");
-  if (sitemap.includes("<sitemapindex")) {
-    const childSitemaps = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    const urls = [];
-    for (const childUrl of childSitemaps) {
-      const filename = childUrl.split("/").pop();
-      const childContent = readFileSync(`dist/${filename}`, "utf8");
-      urls.push(...[...childContent.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1])));
-    }
-    return urls;
-  }
-  return [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]));
-}
+// The sitemap set has carried non-HTML entries since 2026-11-23 (PDFs in
+// sitemap-pdfs.xml, template exports in sitemap-templates.xml, see
+// docs/noindex.md). Both cases below inspect prerendered HTML, so they walk
+// page routes only; a PDF has no .html file and no topic guide to assert.
+const HTML_ROUTE = (pathname) => !/\.[a-z0-9]+$/i.test(pathname);
 
 test("every sitemap page has visible topic guides and matching semantic relationships", () => {
-  const urls = readAllSitemapUrls();
+  const sitemap=readSitemapSet();
+  const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1])).filter(u=>HTML_ROUTE(u.pathname));
   for (const url of urls) {
     const path=url.pathname;
     const file=path==="/" ? "dist/index.html" : `dist${path}.html`;
@@ -58,9 +51,11 @@ test("semantic topic registry points to existing guides and stays out of private
 });
 
 test("indexed page titles and descriptions are distinct, excluding redirect documents", () => {
+  const sitemap=readSitemapSet();
   const titles=new Map(),descriptions=new Map();
-  for (const url of readAllSitemapUrls()) {
-    const path=url.pathname;
+  for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const path=new URL(match[1]).pathname;
+    if (!HTML_ROUTE(path)) continue;
     const html=readFileSync(path==="/" ? "dist/index.html" : `dist${path}.html`,"utf8");
     const title=html.match(/<title>([^<]*)<\/title>/)?.[1];
     const description=html.match(/<meta name="description" content="([^"]*)"/)?.[1];
@@ -87,12 +82,36 @@ test("homepage and tool hub contain crawlable links to every directory tool", ()
 });
 
 test("related tool links are prerendered and preserve each calendar page year", () => {
+  // relatedTools() reads the live day and prerender rendered these pages with
+  // the build day, so both sides have to be given the same day or this compares
+  // two different contexts. It previously passed 1 January of the page's own
+  // year, which happened to agree until current-year pages began promoting the
+  // next year's printable calendar from NAVIGATION_PROMOTION_MONTH (2026-11-30,
+  // see toolDirectory.js). dist/index.html carries the build day.
+  const [, by, bm, bd] = readFileSync("dist/index.html", "utf8")
+    .match(/name="viikkonro-render-day" content="(\d{4})-(\d{2})-(\d{2})"/);
+  // Noon UTC: local midnight reads as the previous Helsinki day east of Finland.
+  const buildDay = new Date(Date.UTC(Number(by), Number(bm) - 1, Number(bd), 12));
+  const buildYear = Number(by);
   for (const year of [2026,2027,2028]) {
     for (const path of [`/kalenteri-${year}`, `/tyopaivat-${year}`, `/palkkapaivat-${year}`]) {
       const html=readFileSync(`dist${path}.html`,"utf8");
-      for (const tool of relatedTools(path,new Date(Date.UTC(year,0,1,12)))) {
+      const tools = relatedTools(path, buildDay);
+      assert.ok(tools.length > 0, path);
+      for (const tool of tools) {
         assert.ok(html.includes(`href="${tool.to}"`), `${path}: ${tool.to}`);
         assert.ok(existsSync(`dist${tool.to}.html`), tool.to);
+        // Year preservation still binds every page that is not about the year
+        // we are currently in. Only a current-year page may point forward, and
+        // only at the next year, never at an arbitrary one.
+        const linkedYear = tool.to.match(/-(\d{4})$/);
+        if (linkedYear) {
+          const allowed = year === buildYear ? [year, year + 1] : [year];
+          assert.ok(
+            allowed.includes(Number(linkedYear[1])),
+            `${path}: ${tool.to} is outside ${allowed.join(" or ")}`,
+          );
+        }
       }
       assert.ok(html.includes('href="/laskurit"'), path);
     }

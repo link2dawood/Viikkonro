@@ -1,3 +1,5 @@
+import { recordNewsletterRequest } from "./conversionMeasurement.js";
+
 export const NEWSLETTER_KEY = "viikkonro-newsletter-until";
 export const SUBSCRIBED_KEY = "viikkonro-newsletter-subscribed";
 export const NEWSLETTER_DELAY = 3000;
@@ -68,6 +70,7 @@ export async function requestSubscription(endpoint, email, consent = true, fetch
     if (!response.ok) throw new Error("Signup rejected");
     const result = await response.json();
     if (result.status !== "confirmation_required" && result.status !== "subscribed") throw new Error("Unexpected signup response");
+    if (response.status === 202 && result.status === "confirmation_required" && endpoint === "/api/newsletter") recordNewsletterRequest();
     return result;
   } finally {
     clearTimeout(timeout);

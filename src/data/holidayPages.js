@@ -14,6 +14,7 @@ import {
 import { holidaysInYear } from "./holidays.js";
 import { flagDaysInYear } from "./flagDayPages.js";
 import { countsAsDay } from "./dayRules.js";
+import { eventReviewedAt } from "./eventTemplate.js";
 
 export const VAPPU_UPDATED = "2026-10-12";
 
@@ -171,10 +172,19 @@ export function holidayLinkPath(name, date) {
   return `/pyhat-${year}/${slug}`;
 }
 
+// The later of two YYYY-MM-DD strings, ignoring missing ones. Undefined when
+// neither is set, so the caller's own fallback still applies.
+function laterDate(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  return a > b ? a : b;
+}
+
 export function holidayPageFor(year, slug) {
   const y = Number(year);
   const definition = BY_SLUG.get(slug);
   if (!definition || !Number.isInteger(y)) return null;
+  const path = `/pyhat-${y}/${slug}`;
   const holiday = holidaysInYear(y).find(
     (item) => item.name === definition.sourceName,
   );
@@ -189,8 +199,35 @@ export function holidayPageFor(year, slug) {
     month: holiday.date.getMonth() + 1,
     weekday: WD[holiday.date.getDay()],
     weekdayEssive: WD_ESSIVE[holiday.date.getDay()],
-    path: `/pyhat-${y}/${slug}`,
+    path,
+    // `updated` drives both the visible "Sisältö päivitetty" line in
+    // NamedHoliday.jsx and the page's schema dateModified in prerender.js, so
+    // the two can never disagree. A recorded review of one year's page (see
+    // EVENT_REVIEWS) wins over the slug-wide date when it is the later of the
+    // two; otherwise the slug-wide date stands.
+    updated: laterDate(eventReviewedAt(path), definition.updated),
   };
+}
+
+// Four holidays also have a richer seasonal landing page (/itsenaisyyspaiva-,
+// /joulu-, /uusi-vuosi-, /loppiainen-{year}) that answers the planning
+// questions this page only states the date for. Returns that page's path and
+// anchor text so NamedHoliday.jsx links the two together, or null when the
+// holiday has no landing page or the year is outside the publishing horizon.
+const SEASONAL_LANDING = {
+  itsenaisyyspaiva: (y) => ({ path: `/itsenaisyyspaiva-${y}`, label: `itsenäisyyspäivä ${y}: liputus ja vapaat` }),
+  jouluaatto: (y) => ({ path: `/joulu-${y}`, label: `joulu ${y}: pyhät ja aukioloajat` }),
+  joulupaiva: (y) => ({ path: `/joulu-${y}`, label: `joulu ${y}: pyhät ja aukioloajat` }),
+  tapaninpaiva: (y) => ({ path: `/joulu-${y}`, label: `joulu ${y}: pyhät ja aukioloajat` }),
+  uudenvuodenpaiva: (y) => ({ path: `/uusi-vuosi-${y}`, label: `uusi vuosi ${y}: vapaat ja aukioloajat` }),
+  loppiainen: (y) => ({ path: `/loppiainen-${y}`, label: `loppiainen ${y}: vapaat ja aukioloajat` }),
+};
+
+export function seasonalLandingFor(page) {
+  const build = SEASONAL_LANDING[page.slug];
+  if (!build) return null;
+  if (page.year < PRERENDER_MIN_YEAR || page.year > PRERENDER_MAX_YEAR) return null;
+  return build(page.year);
 }
 
 // Reusable Holiday -> Week/Month/Year cross-links (bidirectional linking
@@ -294,6 +331,15 @@ function easterWeeksText(easter) {
     : `viikoilla ${friday.week}-${monday.week}`;
 }
 
+// A Wednesday loppiainen always follows a Friday uudenvuodenpäivä, so two days
+// off (4.-5.1.) give six free days in a row and four give ten. Returns null for
+// every other page and weekday. Limited to 2027 onward: the copy is forward
+// looking.
+export function loppiainenBridge(page) {
+  if (!page || page.slug !== "loppiainen" || page.year < 2027 || page.date.getDay() !== 3) return null;
+  return { year: page.year };
+}
+
 export function holidayPageMeta(year, slug) {
   const page = holidayPageFor(year, slug);
   if (!page) return null;
@@ -323,6 +369,12 @@ export function holidayPageMeta(year, slug) {
     return {
       title: `Juhannus ${page.year}: juhannusaatto ${dayMonth}, viikko ${page.week} | Viikko Nro`,
       description: `Juhannusaatto on ${page.weekdayEssive} ${aattoDate} ja juhannuspäivä lauantaina ${jpFormatted} (viikko ${page.week}). Katso onko aatto vapaapäivä ja milloin liputetaan.`,
+    };
+  }
+  if (loppiainenBridge(page)) {
+    return {
+      title: `Loppiainen ${page.year}: ke 6.1. + 6 päivän vapaa | Viikko Nro`,
+      description: `Loppiainen ${page.year} on keskiviikko 6.1. (viikko ${page.week}), virallinen pyhäpäivä. Kahdella lomapäivällä (4.-5.1.) saat kuusi peräkkäistä vapaapäivää, 1.-6.1.`,
     };
   }
   const easter = slug === "paasiaispaiva" ? easterHolidays(page.year) : null;
@@ -379,6 +431,17 @@ export function holidayFaqs(page) {
     ...vappuFaq(page),
     ...helatorstaiFaq(page),
     ...juhannusFaq(page),
+    ...loppiainenFaq(page),
+  ];
+}
+
+function loppiainenFaq(page) {
+  if (!loppiainenBridge(page)) return [];
+  return [
+    {
+      q: `Kuinka pitkän vapaan saa loppiaisena ${page.year}?`,
+      a: `Kahdella lomapäivällä (4.-5.1.) saat kuusi peräkkäistä vapaapäivää, 1.-6.1.${page.year}, koska uudenvuodenpäivä on perjantai. Luvut koskevat maanantaista perjantaihin tehtävää työviikkoa.`,
+    },
   ];
 }
 

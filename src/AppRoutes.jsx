@@ -7,6 +7,7 @@ import { trackPageView } from "./analytics";
 import GrowthCTA from "./components/GrowthCTA";
 import RelatedTools from "./components/RelatedTools";
 import TopicGuide from "./components/TopicGuide";
+import SisterTopicLink from "./components/SisterTopicLink";
 import ConsentBanner from "./components/ConsentBanner";
 import NewsletterSignup from "./components/NewsletterSignup";
 const Home = routePage("Home");
@@ -26,6 +27,7 @@ const WeekDays = routePage("WeekDays");
 const WeeksInEachMonth = routePage("WeeksInEachMonth");
 const QuarterPage = routePage("QuarterPage");
 const WhatWeek = routePage("WhatWeek");
+const YearIndex = routePage("YearIndex");
 const WeekParityPage = routePage("WeekParityPage");
 const WeekStartsMonday = routePage("WeekStartsMonday");
 const PrintCalendar = routePage("PrintCalendar");
@@ -189,6 +191,7 @@ const RouteAnalytics = () => {
 const routeElements = <>
         <Route path="/" element={<Home />} />
         <Route path="/mika-on-viikkonumero" element={<WhatWeek />} />
+        <Route path="/kaikki-vuodet" element={<YearIndex />} />
         <Route path="/parillinen-pariton-viikko" element={<WeekParityPage />} />
         <Route path="/viikko-alkaa-maanantaista" element={<WeekStartsMonday />} />
         <Route path="/kuinka-monta-viikkoa-vuodessa" element={<WeeksInYear />} />
@@ -317,6 +320,8 @@ const AppRoutes = () => {
         </RouteErrorBoundary>
         <TopicGuide />
         <RelatedTools />
+        {/* Renders only on the pages mapped in SISTER_TOPIC_LINKS. */}
+        <SisterTopicLink />
         <GrowthCTA />
       </main>
       <Footer />

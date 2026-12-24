@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../components/planning/plannerControls.css";
 import SEO from "../components/SEO";
 import { useToday } from "../components/useToday";
+import { openHostedCheckout } from "../conversionMeasurement.js";
 import { trackPlatformEvent } from "../analytics";
 import { canonicalFor, routeMeta } from "../data/seo";
 import {
@@ -65,6 +66,7 @@ const CompanyCalendar = ({ icsOnly = false }) => {
   const [warnings, setWarnings] = useState([]);
   const [draftSaved, setDraftSaved] = useState(true);
   const touched = useRef(false);
+  const pendingDraft = useRef(null);
   const seen = useRef({ started: false, previews: new Set() });
   const paidYears = useRef(new Set());
   const receivePurchase = useCallback(result => {
@@ -104,8 +106,7 @@ const CompanyCalendar = ({ icsOnly = false }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The two routes share this mounted editor: do not restore an older draft on
-  // navigation while its most recent edit is waiting for the save timer.
+  // Each route mounts its own editor and restores the shared browser draft.
   useEffect(() => {
     trackPlatformEvent("company_calendar_view", { source: "page" });
     if (icsOnly) trackPlatformEvent("company_ics_view", { source: "page" });
@@ -120,10 +121,30 @@ const CompanyCalendar = ({ icsOnly = false }) => {
     }
   }, []);
 
-  useEffect(() => {
+  // A route change unmounts the editor. Flush the latest committed edit before
+  // the next editor restores the same key. pagehide covers reload/back as well.
+  useLayoutEffect(() => {
+    const flush = () => {
+      if (pendingDraft.current !== null) {
+        persistDraft(browserStorage(), pendingDraft.current);
+        pendingDraft.current = null;
+      }
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
     if (!touched.current) return undefined;
+    pendingDraft.current = form;
     const id = setTimeout(() => {
-      setDraftSaved(persistDraft(browserStorage(), form));
+      if (pendingDraft.current === form) {
+        setDraftSaved(persistDraft(browserStorage(), form));
+        pendingDraft.current = null;
+      }
     }, 500);
     return () => clearTimeout(id);
   }, [form]);
@@ -214,7 +235,7 @@ const CompanyCalendar = ({ icsOnly = false }) => {
         setDraftSaved(persistDraft(browserStorage(), form));
         const outcome = await commerce("checkout",{ year:form.year,marketingConsent,email,companyName,returnTo:icsOnly ? "company-ics" : "company-calendar" });
         if (outcome.paid) receivePurchase(await commerce("status",{ year:form.year }));
-        else { trackPlatformEvent("checkout_start",{ product:COMPANY_CALENDAR_PRODUCT,year:form.year }); window.location.assign(outcome.url); }
+        else { trackPlatformEvent("checkout_start",{ product:COMPANY_CALENDAR_PRODUCT,year:form.year }); openHostedCheckout(outcome.url); }
       } catch { setMessage("Maksusivua ei voitu avata. Yritä uudelleen. Voit tallentaa luonnoksen tiedostona ennen maksamista."); }
       finally { setBusy(null); }
       return;
@@ -267,6 +288,7 @@ const CompanyCalendar = ({ icsOnly = false }) => {
       /* nothing to clear */
     }
     touched.current = false;
+    pendingDraft.current = null;
     const fresh = { ...createForm(defaultYear), calendarId: newCalendarIdentity() };
     setForm(fresh);
     setDraftSaved(persistDraft(browserStorage(), fresh));
