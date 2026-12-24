@@ -30,7 +30,10 @@ export const EVENT_REVIEWS = Object.freeze({
   "/joulu-2026": "2026-11-21",
   "/viikko-53-2026": "2026-11-21",
   "/uusi-vuosi-2027": "2026-11-21",
-  "/loppiainen-2027": "2026-11-21",
+  // 2026-12-24: bridge-day counts corrected (1.1.2027 is a Friday) and the
+  // same facts added to the holiday page, which gained its own review row.
+  "/loppiainen-2027": "2026-12-24",
+  "/pyhat-2027/loppiainen": "2026-12-24",
 });
 
 // The review date for a path, or null when that page has no recorded review.

@@ -331,6 +331,15 @@ function easterWeeksText(easter) {
     : `viikoilla ${friday.week}-${monday.week}`;
 }
 
+// A Wednesday loppiainen always follows a Friday uudenvuodenpäivä, so two days
+// off (4.-5.1.) give six free days in a row and four give ten. Returns null for
+// every other page and weekday. Limited to 2027 onward: the copy is forward
+// looking.
+export function loppiainenBridge(page) {
+  if (!page || page.slug !== "loppiainen" || page.year < 2027 || page.date.getDay() !== 3) return null;
+  return { year: page.year };
+}
+
 export function holidayPageMeta(year, slug) {
   const page = holidayPageFor(year, slug);
   if (!page) return null;
@@ -360,6 +369,12 @@ export function holidayPageMeta(year, slug) {
     return {
       title: `Juhannus ${page.year}: juhannusaatto ${dayMonth}, viikko ${page.week} | Viikko Nro`,
       description: `Juhannusaatto on ${page.weekdayEssive} ${aattoDate} ja juhannuspäivä lauantaina ${jpFormatted} (viikko ${page.week}). Katso onko aatto vapaapäivä ja milloin liputetaan.`,
+    };
+  }
+  if (loppiainenBridge(page)) {
+    return {
+      title: `Loppiainen ${page.year}: ke 6.1. + 6 päivän vapaa | Viikko Nro`,
+      description: `Loppiainen ${page.year} on keskiviikko 6.1. (viikko ${page.week}), virallinen pyhäpäivä. Kahdella lomapäivällä (4.-5.1.) saat kuusi peräkkäistä vapaapäivää, 1.-6.1.`,
     };
   }
   const easter = slug === "paasiaispaiva" ? easterHolidays(page.year) : null;
@@ -416,6 +431,17 @@ export function holidayFaqs(page) {
     ...vappuFaq(page),
     ...helatorstaiFaq(page),
     ...juhannusFaq(page),
+    ...loppiainenFaq(page),
+  ];
+}
+
+function loppiainenFaq(page) {
+  if (!loppiainenBridge(page)) return [];
+  return [
+    {
+      q: `Kuinka pitkän vapaan saa loppiaisena ${page.year}?`,
+      a: `Kahdella lomapäivällä (4.-5.1.) saat kuusi peräkkäistä vapaapäivää, 1.-6.1.${page.year}, koska uudenvuodenpäivä on perjantai. Luvut koskevat maanantaista perjantaihin tehtävää työviikkoa.`,
+    },
   ];
 }
 

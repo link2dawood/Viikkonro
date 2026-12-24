@@ -112,10 +112,10 @@ const EpiphanyHoliday = ({ year: pYear } = {}) => {
         {year === 2027 ? (
           <ul>
             <li>
-              <strong>5 päivän loma 2 lomapäivällä:</strong> Ottamalla lomaa maanantain ja tiistain (4.-5.1.) saat vapaaputken lauantaista 2.1. keskiviikkoon 6.1. asti. Vaihtoehtoisesti ottamalla torstain ja perjantain (7.-8.1.) vapaaksi loma jatkuu keskiviikosta 6.1. sunnuntaihin 10.1.
+              <strong>6 päivän vapaa 2 lomapäivällä:</strong> Ottamalla lomaa maanantain ja tiistain (4.-5.1.) saat vapaaputken uudenvuodenpäivästä, perjantaista 1.1., keskiviikkoon 6.1. asti. Vaihtoehtoisesti ottamalla torstain ja perjantain (7.-8.1.) vapaaksi loma jatkuu keskiviikosta 6.1. sunnuntaihin 10.1., yhteensä 5 päivää.
             </li>
             <li>
-              <strong>9 päivän loma 4 lomapäivällä:</strong> Ottamalla lomaa ma-ti (4.-5.1.) ja to-pe (7.-8.1.) saat 9 peräkkäistä vapaapäivää (2.-10.1.2027) käyttämällä vain neljä vuosilomapäivää.
+              <strong>10 päivän vapaa 4 lomapäivällä:</strong> Ottamalla lomaa ma-ti (4.-5.1.) ja to-pe (7.-8.1.) saat 10 peräkkäistä vapaapäivää (1.-10.1.2027) käyttämällä vain neljä vuosilomapäivää.
             </li>
           </ul>
         ) : (
