@@ -90,7 +90,8 @@ test("related tool links are prerendered and preserve each calendar page year", 
   // see toolDirectory.js). dist/index.html carries the build day.
   const [, by, bm, bd] = readFileSync("dist/index.html", "utf8")
     .match(/name="viikkonro-render-day" content="(\d{4})-(\d{2})-(\d{2})"/);
-  const buildDay = new Date(Number(by), Number(bm) - 1, Number(bd));
+  // Noon UTC: local midnight reads as the previous Helsinki day east of Finland.
+  const buildDay = new Date(Date.UTC(Number(by), Number(bm) - 1, Number(bd), 12));
   const buildYear = Number(by);
   for (const year of [2026,2027,2028]) {
     for (const path of [`/kalenteri-${year}`, `/tyopaivat-${year}`, `/palkkapaivat-${year}`]) {
