@@ -4,6 +4,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter } from "react-router-dom";
 import DateToWeek from "./DateToWeek.jsx";
+import { PRERENDER_MAX_YEAR } from "../components/dateUtils.js";
+
+// The horizon moves every 1 January, so the out-of-range year is derived from it.
+const BEYOND = PRERENDER_MAX_YEAR + 1;
+const WEEK_LINK_BEYOND = new RegExp(`href="/viikko-\\d+-${BEYOND}"`);
 import { computeDateToWeek } from "../data/dateToWeek.js";
 
 describe("DateToWeek component", () => {
@@ -24,14 +29,15 @@ describe("DateToWeek component", () => {
     const html = renderToStaticMarkup(
       <HelmetProvider>
         <MemoryRouter>
-          <DateToWeek initialDate="2036-06-01" />
+          <DateToWeek initialDate={`${BEYOND}-06-01`} />
         </MemoryRouter>
       </HelmetProvider>
     );
-    expect(html).toContain("1. kesäkuuta 2036");
-    expect(html).toContain("viikolla 22");
-    expect(html).toContain("Viikko 22/2036");
-    expect(html).not.toContain('href="/viikko-22-2036"');
+    const { w: week } = computeDateToWeek(`${BEYOND}-06-01`);
+    expect(html).toContain(`1. kesäkuuta ${BEYOND}`);
+    expect(html).toContain(`viikolla ${week}`);
+    expect(html).toContain(`Viikko ${week}/${BEYOND}`);
+    expect(html).not.toMatch(WEEK_LINK_BEYOND);
   });
 
   it("rejects two-digit years (0001-0099) without mapping them into 1900s", () => {
