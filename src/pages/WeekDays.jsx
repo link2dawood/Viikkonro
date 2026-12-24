@@ -287,7 +287,7 @@ const WeekDays = ({ week: pWeek, year: pYear } = {}) => {
       {w === 53 && (
         <div className="notice">
           <strong>Harvinainen viikko 53.</strong> Vuonna {y} on poikkeuksellisesti
-          53 viikkoa — useimmissa vuosissa niitä on vain 52. Viikko 53 alkaa
+          53 viikkoa (useimmissa vuosissa niitä on vain 52). Viikko 53 alkaa
           maanantaina {fmtShortFi(mo)} ja päättyy sunnuntaina {fmtShortFi(su)}
           {crossesYear ? (
             <>
@@ -545,7 +545,13 @@ const WeekDays = ({ week: pWeek, year: pYear } = {}) => {
             </summary>
             <p>
               Viikolla {w} vuonna {y} vietetään:{" "}
-              {officialHolidays.map((h) => h.name).join(", ")}.
+              {officialHolidays.map((h, i) => (
+                <span key={h.name}>
+                  {i > 0 && ", "}
+                  {holidayLink(h)}
+                </span>
+              ))}
+              .
             </p>
           </details>
         )}
@@ -553,6 +559,17 @@ const WeekDays = ({ week: pWeek, year: pYear } = {}) => {
 
       <section className="related">
         <h2>Katso myös</h2>
+
+        {weekHolidays.length > 0 && (
+          <>
+            <h3>Viikon juhlapäivät ja merkkipäivät</h3>
+            <ul className="links">
+              {weekHolidays.map((h) => (
+                <li key={h.name}>{holidayLink(h)}</li>
+              ))}
+            </ul>
+          </>
+        )}
 
         {monthWeeks.length > 0 && (
           <>
