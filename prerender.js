@@ -104,7 +104,7 @@ import {
   PRERENDER_MAX_YEAR,
 } from "./src/components/dateUtils.js";
 import { holidaysInYear, HOLIDAY_LEGAL_BASIS } from "./src/data/holidays.js";
-import { flagDayFaqs, flagDaysInYear } from "./src/data/flagDayPages.js";
+import { FLAG_DAYS_UPDATED, flagDayFaqs, flagDaysInYear } from "./src/data/flagDayPages.js";
 import {
   holidayFaqs,
   holidayLinkPath,
@@ -3044,7 +3044,7 @@ function flagDayNodes(year) {
     pageNode(path, "CollectionPage", {
       name: `Suomen liputuspäivät ${year}`,
       description: meta.description,
-      dateModified: CONTENT_UPDATED,
+      dateModified: FLAG_DAYS_UPDATED,
       author: { "@id": `${SITE_URL}/#organization` },
       speakable: {
         "@type": "SpeakableSpecification",
@@ -3062,7 +3062,7 @@ function flagDayNodes(year) {
       "@type": "FAQPage",
       "@id": `${url}#faq`,
       inLanguage: "fi-FI",
-      dateModified: CONTENT_UPDATED,
+      dateModified: FLAG_DAYS_UPDATED,
       mainEntity: faq.map((item) => ({
         "@type": "Question",
         name: item.q,

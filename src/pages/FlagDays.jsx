@@ -7,8 +7,17 @@ import {
 } from "../components/dateUtils";
 import SEO from "../components/SEO";
 import QuickFacts from "../components/QuickFacts";
-import { canonicalFor, CONTENT_UPDATED_FI } from "../data/seo";
-import { flagDayFaqs, flagDaysInYear, flagDaysMeta } from "../data/flagDayPages";
+import { useToday } from "../components/useToday";
+import { canonicalFor } from "../data/seo";
+import {
+  FLAG_DAYS_SOURCE,
+  FLAG_DAYS_UPDATED,
+  FLAG_TIMES,
+  flagDayFaqs,
+  flagDaysInYear,
+  flagDaysMeta,
+  nextFlagDay,
+} from "../data/flagDayPages";
 import { holidayLinkPath } from "../data/holidayPages";
 import { observancePathForFlagDay } from "../data/observanceDays";
 import { CONFIDENCE, pageConfidenceTier } from "../data/schoolHolidayPages";
@@ -23,6 +32,8 @@ const FlagDays = ({ year: pYear } = {}) => {
   const params = useParams();
   const year = pYear ?? params.year;
   const y = Number(year);
+  const today = useToday();
+  const currentYear = today.getFullYear();
 
   const days = flagDaysInYear(y);
   const officialCount = days.filter((d) => d.category === "virallinen").length;
@@ -34,6 +45,8 @@ const FlagDays = ({ year: pYear } = {}) => {
   // schema can't drift — same discipline as every other FAQ set in this
   // codebase.
   const faqs = flagDayFaqs(y);
+  const next = y === currentYear ? nextFlagDay(days, today) : null;
+  const [uy, um, ud] = FLAG_DAYS_UPDATED.split("-").map(Number);
 
   const holidayLink = (name, date) => {
     const path = holidayLinkPath(name, date);
@@ -64,6 +77,31 @@ const FlagDays = ({ year: pYear } = {}) => {
         liputuspäiviä.
       </p>
 
+      {next && (
+        <div className="panel">
+          <div className="now-label">
+            {next.inDays === 0 ? "Tänään liputetaan" : "Seuraava liputuspäivä"}
+          </div>
+          <p>
+            <a href={`#${next.day.slug}`}>{next.day.name}</a>,{" "}
+            {next.day.weekday.toLowerCase()} {fmtShortFi(next.day.date)}
+            {next.inDays > 0 && ` (${next.inDays} päivän päästä)`}. {next.day.background}
+          </p>
+        </div>
+      )}
+      {y === currentYear && !next && y < YEAR_MAX && (
+        <p>
+          Vuoden {y} liputuspäivät ovat ohi. Katso{" "}
+          <Link to={`/liputuspaivat-${y + 1}`}>liputuspäivät {y + 1}</Link>.
+        </p>
+      )}
+      {y < currentYear && (
+        <p>
+          Etsitkö tämän vuoden päiviä? Katso{" "}
+          <Link to={`/liputuspaivat-${currentYear}`}>liputuspäivät {currentYear}</Link>.
+        </p>
+      )}
+
       <QuickFacts
         facts={[
           { label: "Vuosi", value: year },
@@ -74,7 +112,7 @@ const FlagDays = ({ year: pYear } = {}) => {
         ]}
       />
 
-      <p className="note-soft">Sisältö päivitetty {CONTENT_UPDATED_FI}.</p>
+      <p className="note-soft">Sisältö päivitetty {fmtFullFi(new Date(uy, um - 1, ud))}.</p>
 
       <div className="table-wrap">
         <table className="data-table">
@@ -121,6 +159,30 @@ const FlagDays = ({ year: pYear } = {}) => {
       </div>
 
       <section className="prose">
+        <h2>Liputusajat: milloin lippu nostetaan ja lasketaan?</h2>
+        <ul>
+          {FLAG_TIMES.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>
+          Lähde:{" "}
+          <a href={FLAG_DAYS_SOURCE} target="_blank" rel="noopener noreferrer">
+            Yliopiston almanakkatoimisto: liputuspäivät Suomessa
+          </a>
+          .
+        </p>
+
+        <h2>Miksi liputetaan? Liputuspäivien tausta {year}</h2>
+        {days.map((d) => (
+          <div key={d.slug}>
+            <h3>
+              {d.name} {fmtShortFi(d.date)}
+            </h3>
+            <p>{d.background}</p>
+          </div>
+        ))}
+
         <h2>Usein kysytyt kysymykset</h2>
         {faqs.map((item, index) => (
           <details key={item.q} open={index === 0}>

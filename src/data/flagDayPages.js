@@ -121,6 +121,55 @@ export const FLAG_DAY_NAMES = {
   "Jean Sibeliuksen päivä": { en: "Jean Sibelius Day", sv: "Jean Sibelius dag" },
 };
 
+// Editorial review of the times and background sentences below, and their
+// source (University of Helsinki Almanac Office). Raise the date only after
+// checking the copy against the source again.
+export const FLAG_DAYS_UPDATED = "2026-12-24";
+export const FLAG_DAYS_SOURCE =
+  "https://almanakka.helsinki.fi/fi/liputus-ja-juhlapaivat/liputuspaivat-suomessa/";
+
+export const FLAG_TIMES = [
+  "Lippu nostetaan salkoon kello 8 ja lasketaan auringon laskiessa, kesälläkin viimeistään kello 21.",
+  "Itsenäisyyspäivänä sekä vaalipäivänä, jonka äänestys päättyy auringonlaskun jälkeen, liputus päättyy kello 20.",
+  "Juhannuksena liputus alkaa juhannusaattona kello 18 ja päättyy juhannuspäivänä kello 21.",
+  "Kaamosalueilla sisäministeriö on suositellut talvella liputusaikaa kello 8-16.",
+];
+
+// Why each day is a flag day, keyed like FLAG_DAY_CATEGORY.
+const FLAG_DAY_BACKGROUND = {
+  "J. L. Runebergin päivä": "Kansallisrunoilija J. L. Runebergin kunniaksi. Päivä on ollut almanakassa tällä nimellä vuodesta 1950.",
+  "Kalevalan päivä": "Kalevalan kunniaksi. Päivämäärä viittaa ensimmäisen painoksen esipuheeseen vuodelta 1835.",
+  "Minna Canthin päivä": "Kunnioittaa Minna Canthia, Suomen ensimmäistä merkittävää naiskirjailijaa ja ensimmäistä suomenkielistä naistoimittajaa. Päivä on merkitty kalentereihin vuodesta 2007.",
+  "Mikael Agricolan päivä / Suomen kielen päivä": "Suomen kirjakielen isänä pidetyn Mikael Agricolan muistopäivä.",
+  "Kansallinen veteraanipäivä": "Sotien veteraanien kunniaksi. Päivämäärä on Lapin sodan päättymispäivä vuonna 1945.",
+  "Vappu": "Kevään, opiskelijoiden ja työn juhla.",
+  "Eurooppa-päivä": "Päivämäärä viittaa Robert Schumanin vuonna 1950 tekemään ehdotukseen hiili- ja teräsyhteisöstä.",
+  "J. V. Snellmanin päivä": "Filosofi, valtiomies ja lehtimies J. V. Snellmanin kunniaksi.",
+  "Äitienpäivä": "Äitienpäivää on vietetty Suomessa 1910-luvulta lähtien, ja se on ollut kalenterissa vuodesta 1947.",
+  "Kaatuneitten muistopäivä": "Suomea koskeneissa sodissa ja rauhanturvatehtävissä kaatuneiden sekä sotavankeudessa kuolleiden muistoksi. Vuoteen 1994 asti liput olivat osan päivästä puolitangossa, nykyään ne liehuvat ylhäällä kuten muinakin liputuspäivinä.",
+  "Puolustusvoimain lippujuhlan päivä": "Marsalkka Mannerheimin syntymäpäivä. Päivänä järjestetään vuosittain paraati.",
+  "Juhannuspäivä": "Suomen lipun päivä. Kristillisessä perinteessä juhannus on Johannes Kastajan syntymäjuhla.",
+  "Eino Leinon päivä": "Vuonna 1878 syntyneen runoilija Eino Leinon syntymäpäivä. Päivä on merkitty kalentereihin vuodesta 1998.",
+  "Suomen luonnon päivä": "Päivä on ollut kalenterissa merkkipäivänä vuodesta 2020 ja liputuspäivänä vuodesta 2023.",
+  "Miina Sillanpään päivä": "Miina Sillanpää oli poliitikko ja Suomen ensimmäinen naisministeri. Päivämäärä viittaa 1.10.1906 voimaan tulleeseen uuteen vaalilakiin.",
+  "Aleksis Kiven päivä": "Kansalliskirjailija Aleksis Kiven syntymäpäivä.",
+  "YK:n päivä": "Päivämäärä viittaa Yhdistyneiden kansakuntien perustamiseen vuonna 1945.",
+  "Ruotsalaisuuden päivä": "Päivämäärä on kuningas Kustaa II Aadolfin kuolinpäivä vuodelta 1632. Päivä kunnioittaa Suomen pitkiä siteitä Ruotsiin ja ruotsinkielistä väestöä, ja se on ollut liputuspäivä vuodesta 1979.",
+  "Isänpäivä": "Isien kunniaksi. Vakiintunut liputuspäivä vuodesta 1987 ja liputusasetuksen mukainen virallinen liputuspäivä vuodesta 2019.",
+  "Lapsen oikeuksien päivä": "Päivämäärä on YK:n lapsen oikeuksien sopimuksen hyväksymispäivä vuodelta 1989. Liputuspäivä vuodesta 2020.",
+  "Itsenäisyyspäivä": "Eduskunta hyväksyi Suomen itsenäisyysjulistuksen 6.12.1917.",
+  "Jean Sibeliuksen päivä": "Säveltäjä Jean Sibeliuksen syntymäpäivä. Päivä on merkitty almanakkaan vuodesta 2011.",
+};
+
+// The first flag day on or after `today` within `days`, or null when the
+// year's flag days are over.
+export function nextFlagDay(days, today) {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const day = days.find((d) => d.date >= start);
+  if (!day) return null;
+  return { day, inDays: Math.round((day.date - start) / 86400000) };
+}
+
 // All of a year's flag days, in date order, each carrying the same
 // week/weekday/holiday-overlap facts the rest of the site already exposes —
 // computed from getLiputuspaivat()/getJuhlapaivat() (juhlapaivat.js) and
@@ -140,6 +189,7 @@ export function flagDaysInYear(year) {
         nameEn: FLAG_DAY_NAMES[name].en,
         nameSv: FLAG_DAY_NAMES[name].sv,
         slug: FLAG_DAY_SLUGS[name],
+        background: FLAG_DAY_BACKGROUND[name],
         category: FLAG_DAY_CATEGORY[name],
         categoryLabel: CATEGORY_LABEL[FLAG_DAY_CATEGORY[name]],
         date,
@@ -199,6 +249,10 @@ export function flagDayFaqs(year) {
     {
       q: "Mitkä ovat viralliset liputuspäivät?",
       a: `Virallisia liputuspäiviä ovat ${joinFi(official.map((d) => d.name))} sekä vaalipäivät ja presidentin virkaanastujaispäivä. Muut liputuspäivät ovat vakiintuneita liputuspäiviä, joita ei ole säädetty, mutta joina liputetaan samalla tavalla.`,
+    },
+    {
+      q: "Mihin aikaan lippu nostetaan ja lasketaan?",
+      a: FLAG_TIMES.slice(0, 3).join(" "),
     },
     {
       q: `Milloin Suomen lipun päivä on vuonna ${year}?`,

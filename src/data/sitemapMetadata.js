@@ -17,6 +17,7 @@ import { dateFromDayKey } from "../components/dateUtils.js";
 import { LEGAL_PATHS, LEGAL_UPDATED } from "./legalPolicies.js";
 import { VAPPU_UPDATED } from "./holidayPages.js";
 import { eventReviewedFor } from "./eventTemplate.js";
+import { FLAG_DAYS_UPDATED } from "./flagDayPages.js";
 
 export const CALENDAR_CONTENT_UPDATED = "2026-10-05";
 
@@ -41,6 +42,7 @@ function previousContentLastmod(path, buildDay) {
   const eventReviewed = eventReviewedFor(path, buildDay);
   if (eventReviewed) return eventReviewed;
 
+  if (/^\/liputuspaivat-\d{4}$/.test(path) && buildDay >= FLAG_DAYS_UPDATED) return FLAG_DAYS_UPDATED;
   if (path === "/tyopaivalaskuri") return WORKING_DAYS_UPDATED;
   if (/^\/pyhat-\d{4}\/vappu$/.test(path) && buildDay >= VAPPU_UPDATED) return VAPPU_UPDATED;
   if (LEGAL_PATHS.includes(path) && buildDay >= LEGAL_UPDATED) return LEGAL_UPDATED;
