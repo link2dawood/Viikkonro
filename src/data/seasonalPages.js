@@ -458,7 +458,7 @@ export function epiphanyFaqs(year) {
     {
       q: `Miten ottaa lomaa loppiaisena ${y}?`,
       a: y === 2027
-        ? `Vuonna 2027 loppiainen on keskiviikkona. Ottamalla 2 lomapäivää (maanantai ja tiistai 4.-5.1. tai torstai ja perjantai 7.-8.1.) saat 5 päivän yhtenäisen vapaaputken viikonlopun kera. Ottamalla 4 lomapäivää saat peräti 9 päivän loman (2.-10.1.2027).`
+        ? `Vuonna 2027 loppiainen on keskiviikkona. Uudenvuodenpäivä on perjantai, joten ottamalla 2 lomapäivää (maanantai ja tiistai 4.-5.1.) saat 6 peräkkäistä vapaapäivää (1.-6.1.2027). Ottamalla vapaaksi torstain ja perjantain 7.-8.1. saat 5 päivää (6.-10.1.). Ottamalla kaikki 4 päivää saat 10 päivän vapaan (1.-10.1.2027).`
         : `Jos loppiainen osuu arkipäivälle, yhdistämällä pari lomapäivää viereiseen viikonloppuun saat pitkän yhtenäisen loman vähällä vuosiloman kulutuksella.`,
     },
     {

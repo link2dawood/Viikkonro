@@ -71,6 +71,8 @@ describe("named holiday pages", () => {
         expect(title).not.toContain(EN_DASH);
         if (OWN_FORMAT.has(item.slug)) continue;
         const page = holidayPageFor(year, item.slug);
+        // A Wednesday loppiainen leads with its six-day break instead.
+        if (item.slug === "loppiainen" && page.weekday === "Keskiviikko" && year >= 2027) continue;
         const wd = WD_SHORT[page.date.getDay()];
         const day = `${page.date.getDate()}.${page.date.getMonth() + 1}.`;
         expect(title).toBe(
@@ -121,7 +123,7 @@ describe("named holiday pages", () => {
     }
     expect(vappuPlanning(null)).toBeNull();
     expect(vappuPlanning(holidayPageFor(2027, "loppiainen"))).toBeNull();
-    expect(holidayPageFor(2027, "loppiainen").updated).toBeUndefined();
+    expect(holidayPageFor(2027, "loppiainen").updated).toBe("2026-12-24");
   });
 
   describe("holidayLinkPath (week-page → holiday internal links)", () => {
@@ -170,5 +172,20 @@ describe("named holiday pages", () => {
         `/pyhat-${PRERENDER_MAX_YEAR}/vappu`,
       );
     });
+  });
+});
+
+describe("loppiainen bridge days", () => {
+  it("leads the 2027 page with the six-day break in title, description and FAQ", () => {
+    const meta = holidayPageMeta(2027, "loppiainen");
+    expect(meta.title).toBe("Loppiainen 2027: ke 6.1. + 6 päivän vapaa | Viikko Nro");
+    expect(meta.description).toContain("1.-6.1.");
+    expect(meta.description.length).toBeLessThanOrEqual(158);
+    expect(holidayFaqs(holidayPageFor(2027, "loppiainen")).at(-1).a).toContain("kuusi peräkkäistä");
+  });
+
+  it("makes no six-day claim when loppiainen is not a Wednesday", () => {
+    expect(holidayPageMeta(2028, "loppiainen").title).not.toContain("päivän vapaa");
+    expect(holidayFaqs(holidayPageFor(2028, "loppiainen"))).toHaveLength(5);
   });
 });

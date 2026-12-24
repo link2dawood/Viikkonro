@@ -17,6 +17,7 @@ import {
   holidayPageMeta,
   holidayWeekLinks,
   juhannusPlanning,
+  loppiainenBridge,
   seasonalLandingFor,
   vappuPlanning,
 } from "../data/holidayPages";
@@ -49,6 +50,7 @@ const NamedHoliday = () => {
   const vappu = vappuPlanning(page);
   const helatorstai = helatorstaiPlanning(page);
   const juhannus = juhannusPlanning(page);
+  const bridge = loppiainenBridge(page);
 
   return (
     <section className="app">
@@ -123,6 +125,25 @@ const NamedHoliday = () => {
                   <Link to={`/kesaaika-${page.year}`}>kesäaika {page.year}</Link> -sivulta.
                 </p>
               </div>
+            )}
+          </>
+        )}
+
+        {bridge && (
+          <>
+            <h2>Loppiainen {page.year}: 6 päivää vapaata kahdella lomapäivällä</h2>
+            <p>
+              Uudenvuodenpäivä 1.1.{page.year} on perjantai ja loppiainen 6.1. keskiviikko.
+              Kun otat vapaaksi maanantain 4.1. ja tiistain 5.1., olet vapaalla yhtäjaksoisesti
+              perjantaista 1.1. keskiviikkoon 6.1. Ottamalla vapaaksi myös 7.-8.1. vapaa jatkuu
+              sunnuntaihin 10.1., yhteensä 10 päivää. Luvut koskevat maanantaista perjantaihin
+              tehtävää työviikkoa.
+            </p>
+            {landing && (
+              <p>
+                Katso myös kauppojen aukioloajat:{" "}
+                <Link to={landing.path}>{landing.label}</Link>.
+              </p>
             )}
           </>
         )}
