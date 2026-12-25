@@ -1,5 +1,6 @@
 import { useToday } from "../components/useToday";
 import SEO from "../components/SEO";
+import DailyCalendarArtwork from "../components/DailyCalendarArtwork";
 import { canonicalFor, homeMeta } from "../data/seo";
 import Weekcounter from "../components/Weekcounter";
 import WeeklySearch from "../components/WeeklySearch";
@@ -31,6 +32,7 @@ const Home = () => {
       />
       <div className="app">
         <Weekcounter lead={meta.lead} />
+        <DailyCalendarArtwork />
         <SeasonYear />
         <UpcomingEvents />
         <WeekParity />

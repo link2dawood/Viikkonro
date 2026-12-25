@@ -15,6 +15,7 @@ import { getJuhlapaivat, getLiputuspaivat } from "../data/juhlapaivat";
 import nimipaivat from "../data/nimipaivat.json";
 import { hasNameDayPage, nameDaySlug } from "../data/nameDays";
 import SEO from "../components/SEO";
+import DailyCalendarArtwork from "../components/DailyCalendarArtwork";
 import AdSlot from "../components/AdSlot";
 import YearActions from "../components/YearActions";
 import { calendarAnswer, calendarFaqs, calendarPdfPath, canonicalFor, calendarMeta, monthPdfPath } from "../data/seo";
@@ -213,6 +214,7 @@ const CalendarYear = ({ year, half = null, print = false } = {}) => {
 
       {/* The print page keeps its own download/print buttons up top, so it
           only gets the related links (below its button row). */}
+      {!half && !print && isCurrentYear && <DailyCalendarArtwork />}
       {!print && <YearActions year={y} view="kalenteri" />}
       {!half && !print && y + 1 <= YEAR_MAX && (
         <p className="year-top-links noprint">
