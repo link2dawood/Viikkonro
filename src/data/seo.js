@@ -13,6 +13,9 @@ export const SITE_URL = process.env.SITE_ORIGIN || "https://viikkonro.fi";
 export const DEFAULT_ROBOTS =
   "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1";
 
+// Dates set by a yearly official decision rather than by a calendar rule.
+export const OFFICIAL_DATE_FAMILY = /^\/(?:kelan-maksupaivat|elakkeen-maksupaivat|joululoma|koululomat)-/;
+
 export function isIndexable(p, currentYear = new Date().getFullYear()) {
   const week = p.match(/^\/viikko-\d+-(\d{4})$/);
   if (week) {
@@ -49,7 +52,11 @@ export function isIndexable(p, currentYear = new Date().getFullYear()) {
   // follow; they are excluded from the sitemap, and the later ones are
   // reachable through LATER_YEARS_PATH below.
   const indexMinYear = currentYear - 1;
-  const indexMaxYear = currentYear + 4;
+  // Since 2026-12-26 (owner request) the ceiling is the full publishing horizon:
+  // events, holidays and calendars are computed and correct for every year.
+  // Payment dates and school breaks follow yearly official decisions, so those
+  // families keep currentYear+4.
+  const indexMaxYear = OFFICIAL_DATE_FAMILY.test(p) ? currentYear + 4 : PRERENDER_MAX_YEAR;
   return y >= indexMinYear && y <= indexMaxYear;
 }
 
