@@ -37,8 +37,9 @@
 }
 
 /* Live responsive unit. The box is prerendered at this height, so filling it
-   moves nothing. Filled units measured 248 to 390px on 2026-12-26, on desktop
-   as well, which is why both viewports reserve 280px. The width stays
+   moves nothing. Desktop units measured up to 280px. On phones the tallest are
+   square, as high as the screen is wide (360, 390, 412 and 430px on those
+   phones), so phones reserve 390px, or up to 430px on wider screens. The width stays
    unconstrained for the banner format so data-full-width-responsive can use the
    full viewport width on phones. */
 .ad-unit {
@@ -52,6 +53,7 @@
 }
 @media (max-width: 600px) {
   .ad-unit {
+    min-height: clamp(390px, 100vw, 430px);
     margin: 24px 0;
   }
 }

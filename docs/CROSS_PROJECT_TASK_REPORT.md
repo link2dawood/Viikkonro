@@ -100,6 +100,16 @@ The Viikkonro status applies once its pull request is merged.
 
 | Site | Language | Task | Status | Validation / outcome |
 | --- | --- | --- | --- | --- |
-| Weeknr.date | nl | LAYOUT_SHIFT_20261226 | pending | Not changed, because the owner asked for viikkonro.fi only. The same second stylesheet download exists in prerender.js: throttled phone CLS is 0.09 to 0.25 on four live pages. |
+| Weeknr.date | nl | LAYOUT_SHIFT_20261226 | complete | Starting status pending. Fixed on 2026-12-27: the inlined stylesheet is no longer downloaded a second time, which re-applied the web fonts after the first paint; the fallback for Inter was 31 percent too large and now matches. On a throttled phone profile with ads blocked, seven page types are at 0.04 or lower; six of them measured 0.09 to 0.27 live before, on phone. Release gate passed. |
 | NumeroSemanas | es | LAYOUT_SHIFT_20261226 | pending | Not changed, because the owner asked for viikkonro.fi only. Eight throttled checks were 0.04 or lower except /calendario/2027 on desktop at 0.14; one phone check of the home page failed to load. |
 | Viikkonro | fi | LAYOUT_SHIFT_20261226 | complete | Starting status pending (real-user mobile CLS 0.21). Causes: web fonts swapping after first paint, triggered again by a second download of the already inlined stylesheet; ad slots without reserved space; a late countdown line. All fixed. On a throttled phone profile with ads blocked, seven page types went from 0.13 to 0.57 down to 0.00 to 0.01. Release gate passed. Shifts from Google Auto ads are an AdSense account setting and remain. |
+
+## 2026-12-27: reserved ad height on phones
+
+The Viikkonro status applies once its pull request is merged.
+
+| Site | Language | Task | Status | Validation / outcome |
+| --- | --- | --- | --- | --- |
+| Weeknr.date | nl | AD_HEIGHT_PHONE_20261227 | not_applicable | No change needed: AdSlot renders nothing in production, so there is no slot to reserve. |
+| NumeroSemanas | es | AD_HEIGHT_PHONE_20261227 | not_checked | Not checked: the reserved ad slots were changed for viikkonro.fi only, as the owner asked. |
+| Viikkonro | fi | AD_HEIGHT_PHONE_20261227 | complete | Starting status pending. Phone ad slots reserve 390 px instead of 280 px, and up to 430 px on wider phones, because the tallest units measured as high as the screen is wide. Release gate passed. Ads that Google Auto ads inserts are not covered: they still move the first screen of the home page and /kalenteri-2027. |

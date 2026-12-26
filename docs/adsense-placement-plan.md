@@ -210,8 +210,10 @@ introductory answers and interactive tools.
 - No sticky, floating, overlay, interstitial, or auto-inserted placement may
   cover or imitate functional controls.
 - The reserved slot dimensions must remain in place while an approved creative
-  loads: 280 px on every viewport since 2026-12-26 (filled desktop units
-  measured 248 to 280 px, so the earlier 120 px still moved content). The empty
+  loads: 280 px on desktop since 2026-12-26 (filled units measured 248 to
+  280 px, so the earlier 120 px still moved content), and 390 px on phones since
+  2026-12-27, growing to 430 px with the screen, because the tallest phone units
+  are square and as high as the screen is wide. The empty
   box is prerendered; the `<ins>` is not. This is the CLS budget protection.
 - An unfilled slot collapses entirely, but only while it is below the viewport.
   Collapsing it on screen would itself move the content being read.
