@@ -5933,7 +5933,7 @@ const llmsGlossary =
     llFlagDayLines,
     "A flag day can coincide with a public holiday (e.g. Itsenäisyyspäivä / Independence Day, 6 December, is both a statutory holiday and a flag day).",
     "",
-    `Name days (nimipäivät): the current verified dataset publishes ${nameDayNames().length} personal-name pages across ${nameDayDateKeys().length} calendar dates. Verified entries are exposed via /nimipaiva/{name} and /nimipaivat/{month}-{day}; dates without verified data render no empty name-day rows and are excluded from the sitemap. /nimipaivat/tanaan is indexable only when today's date has verified data.`,
+    `Name days (nimipäivät): the current verified dataset publishes ${nameDayNames().length} personal-name pages across ${nameDayDateKeys().length} calendar dates. Verified entries are exposed via /nimipaiva/{name} and /nimipaivat/{month}-{day}; dates without verified data render no empty name-day rows and are excluded from the sitemap. /nimipaivat/tanaan is indexable every day; on days without verified data it lists no names.`,
     "",
     "School holidays (koululomat): Finnish school holiday weeks — chiefly the February/March ski holiday (hiihtoloma, week varies by municipality) and the autumn holiday (syysloma) — are documented per year at /koululomat-{year}, sourced from official municipal/regional announcements and broken down by city.",
     "",
