@@ -40,8 +40,17 @@ test("split routes retain full HTML, route preloads and first-paint CSS", () => 
   const hr = fs.readFileSync(path.join(dist, "hr-kalenteri.html"), "utf8");
   assert.match(hr, /<style data-route-css=/);
   assert.match(hr, /\.hr-fields/);
+  // Each inlined stylesheet needs its disabled link, or the client downloads it
+  // again and the repeated @font-face rules shift the page (2026-12-26).
+  for (const [file, html] of [["index.html", home], ["hr-kalenteri.html", hr]]) {
+    const links = [...html.matchAll(/<link rel="stylesheet" href="(\/assets\/[^"]+\.css)" disabled>/g)].map((match) => match[1]);
+    assert.ok(links.length > 0, `${file}: entry stylesheet marker`);
+    for (const [, href] of html.matchAll(/<style data-route-css="([^"]+)"/g)) assert.ok(links.includes(href), `${file}: ${href}`);
+    assert.doesNotMatch(html, /<link(?![^>]*\bdisabled)[^>]*rel="stylesheet"/, `${file}: no render-blocking stylesheet`);
+  }
   const fonts = fs.readFileSync(path.join(root, "src/fonts.css"), "utf8");
   assert.doesNotMatch(fonts, /ibm-plex-mono-600-latin/);
+  assert.equal(fonts.match(/font-display: optional/g)?.length, 2, "Bricolage Grotesque and Inter must not swap after first paint");
 });
 
 test("dataset MIME rules distinguish documentation HTML from downloadable data", () => {

@@ -81,9 +81,10 @@ export default function EventTemplate({
         <span className="event-countdown-text" aria-live="polite">
           {sentence ?? `${nameCap} on jo mennyt.`}
         </span>
-        {clock && (
+        {/* Rendered empty until mount so the line does not push the page down. */}
+        {days > 0 && (
           <span className="event-countdown-clock">
-            Tarkalleen {clock.days} pv {clock.hours} h {clock.minutes} min
+            {clock ? `Tarkalleen ${clock.days} pv ${clock.hours} h ${clock.minutes} min` : "\u00a0"}
           </span>
         )}
       </div>

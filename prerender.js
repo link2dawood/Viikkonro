@@ -331,6 +331,13 @@ let template = fs.readFileSync(path.join(distDir, "index.html"), "utf-8");
 const RENDER_DAY = helsinkiDayKey();
 globalThis.__VIIKKONRO_RENDER_DAY__ = RENDER_DAY;
 const entryStylesheets = new Set();
+// Vite's dynamic-import helper skips a stylesheet only when it finds a
+// <link rel="stylesheet"> with that exact href. Inlined CSS has none, so every
+// first visit downloaded the whole stylesheet a second time before the route
+// could hydrate, and its repeated @font-face rules re-applied the web fonts and
+// shifted the page. A disabled link satisfies the check and is never fetched.
+const inlinedCss = (href, css, attributes = "") =>
+  `<link rel="stylesheet" href="${href}" disabled><style${attributes}>${css}</style>`;
 template = template.replace(
   "</head>",
   `<meta name="viikkonro-render-day" content="${RENDER_DAY}" /></head>`,
@@ -357,7 +364,7 @@ template = template.replace(
   (_m, href) => {
     entryStylesheets.add(href.slice(1));
     const css = fs.readFileSync(path.join(distDir, href.slice(1)), "utf-8");
-    return `<style>${css}</style>`;
+    return inlinedCss(href, css);
   },
 );
 
@@ -385,7 +392,7 @@ function templateForRoute(url) {
     if (chunk.file.endsWith(".js") && !template.includes(`href="/${chunk.file}"`)) js.add(chunk.file);
   }
   visit(module);
-  const styles = [...css].map(file => `<style data-route-css="/${file}">${fs.readFileSync(path.join(distDir, file), "utf8")}</style>`);
+  const styles = [...css].map(file => inlinedCss(`/${file}`, fs.readFileSync(path.join(distDir, file), "utf8"), ` data-route-css="/${file}"`));
   const preloads = [...js].map(file => `<link rel="modulepreload" crossorigin href="/${file}">`);
   return template.replace("</head>", `${styles.join("")}${preloads.join("")}</head>`);
 }

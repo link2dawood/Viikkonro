@@ -36,31 +36,28 @@
   height: 1px;
 }
 
-/* Live responsive unit. The creative height varies, so these reserve the
-   CLS budget from docs/adsense-placement-plan.md: 120px for desktop banners
-   and 280px for mobile and rectangle placements. The width stays unconstrained
-   for the banner format so data-full-width-responsive can use the full
-   viewport width on phones. */
+/* Live responsive unit. The box is prerendered at this height, so filling it
+   moves nothing. Filled units measured 248 to 390px on 2026-12-26, on desktop
+   as well, which is why both viewports reserve 280px. The width stays
+   unconstrained for the banner format so data-full-width-responsive can use the
+   full viewport width on phones. */
 .ad-unit {
   width: 100%;
-  min-height: 120px;
+  min-height: 280px;
   margin: 28px 0;
 }
 .ad-unit--rectangle {
   width: min(100%, 360px);
-  min-height: 280px;
   margin-inline: auto;
 }
 @media (max-width: 600px) {
   .ad-unit {
-    min-height: 280px;
     margin: 24px 0;
   }
 }
 
-/* A slot must collapse rather than leave an empty box when AdSense returns no
-   creative, which is the guardrail in docs/adsense-placement-plan.md. */
-.ad-unit:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+/* AdSlot.jsx adds this to an unfilled slot once it is below the viewport. */
+.ad-unit--empty {
   display: none;
 }
 ins.adsbygoogle[data-ad-status="unfilled"] {

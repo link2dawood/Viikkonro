@@ -29,7 +29,7 @@
   font-style: normal;
   font-weight: 200 800; /* file's real variable axis range, confirmed against Google's own CSS */
   font-optical-sizing: auto;
-  font-display: swap;
+  font-display: optional; /* see the note above the fallbacks */
   src: url("/fonts/bricolage-grotesque-variable-latin.a79fdb52.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
@@ -40,7 +40,7 @@
   font-family: "Inter";
   font-style: normal;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: optional; /* see the note above the fallbacks */
   src: url("/fonts/inter-variable-latin.3100e775.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
@@ -78,7 +78,17 @@
     U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Metric-matched local fallbacks: with font-display: swap, the browser paints
+/* Why Bricolage Grotesque and Inter are "optional" (2026-12-26): with "swap"
+   their late arrival re-wrapped headings and paragraphs, which measured 0.12 to
+   0.27 CLS on a slow phone and was the largest cause of the 0.21 real-user
+   mobile CLS. Android has no Arial, so the fallbacks below never matched there.
+   "optional" never swaps after the first paint: a visitor on a slow connection
+   reads that one page in the fallback, and the cached font is used from the next
+   page on. Both files are preloaded in index.html, so most visits still get them.
+   IBM Plex Mono keeps "swap": every glyph is 0.6em wide, exactly like its
+   fallbacks, so its swap cannot re-wrap a line.
+
+   Metric-matched local fallbacks: with font-display: swap, the browser paints
    text in the fallback immediately, then swaps to the real font once it
    loads — the swap itself is what causes layout shift, because a generic
    sans-serif/monospace has different average glyph width and vertical
@@ -113,7 +123,7 @@
 }
 @font-face {
   font-family: "IBM Plex Mono Fallback";
-  src: local("Courier New");
+  src: local("Courier New"), local("Droid Sans Mono"); /* Android has only the second */
   size-adjust: 99.98%;
   ascent-override: 102.52%;
   descent-override: 27.5%;
