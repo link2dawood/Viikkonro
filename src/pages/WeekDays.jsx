@@ -619,6 +619,14 @@ const WeekDays = ({ week: pWeek, year: pYear } = {}) => {
               Työpäivät ja arkipäivät {y}
             </Link>
           </li>
+          {/* Summer weeks: where people plan the main annual holiday. */}
+          {w >= 23 && w <= 32 && (
+            <li>
+              <Link to="/vuosilomalaskuri" onClick={() => window.scrollTo(0, 0)}>
+                Kesäloma viikolla {w}: laske lomapäivät
+              </Link>
+            </li>
+          )}
           <li>
             <Link to={`/tulosta-${y}`} onClick={() => window.scrollTo(0, 0)}>
               Tulostettava viikkolista {y}

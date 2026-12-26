@@ -522,6 +522,9 @@ const CalendarYear = ({ year, half = null, print = false } = {}) => {
           <li>
             <Link to={`/tyopaivat-${y}`}>Työpäivät ja arkipäivät {y}</Link>
           </li>
+          <li>
+            <Link to="/vuosilomalaskuri">Laske lomapäivien kuluminen vuosilomalaskurilla</Link>
+          </li>
           {/* STEP 6: link only to a CONFIRMED school-holiday page — never a
               hardcoded year check, so this can't drift out of sync with the
               actual confidence tier. */}

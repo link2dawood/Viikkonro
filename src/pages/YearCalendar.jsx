@@ -665,6 +665,7 @@ const YearCalendar = ({ year: pYear } = {}) => {
         Katso myös <Link to={`/pyhapaivat-${year}`}>pyhäpäivät {year}</Link>,{" "}
         <Link to={`/liputuspaivat-${year}`}>liputuspäivät {year}</Link>,{" "}
         <Link to={`/tyopaivat-${year}`}>työpäivät {year}</Link>,{" "}
+        <Link to="/vuosilomalaskuri">vuosilomapäivien laskuri</Link>,{" "}
         <Link to={`/palkkapaivat-${year}`}>palkkapäivät {year}</Link>,{" "}
         <Link to={`/kelan-maksupaivat-${year}`}>Kelan maksupäivät {year}</Link>,{" "}
         <Link to={`/elakkeen-maksupaivat-${year}`}>eläkkeen maksupäivät {year}</Link>,{" "}

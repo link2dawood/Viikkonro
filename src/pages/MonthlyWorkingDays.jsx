@@ -202,6 +202,11 @@ const MonthlyWorkingDays = ({ month: pMonth, year: pYear } = {}) => {
             </Link>
           </li>
           <li>
+            <Link to="/vuosilomalaskuri" onClick={() => window.scrollTo(0, 0)}>
+              Montako lomapäivää loma kuluttaa?
+            </Link>
+          </li>
+          <li>
             <Link to={`/pyhapaivat-${y}`} onClick={() => window.scrollTo(0, 0)}>
               Pyhäpäivät ja liputuspäivät {y}
             </Link>
