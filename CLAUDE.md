@@ -1,5 +1,32 @@
 # CLAUDE.md
 
+## Mandatory rule: check pending tasks across all three websites
+
+Before defining or carrying out any task, check whether the same work is pending in the other two websites and their relevant files. This rule applies to every task.
+
+| Website | Required language | Project path |
+| --- | --- | --- |
+| Weeknr.date | Dutch only (`nl`) | `/home/link2dawood/projects/weeknr-date` |
+| NumeroSemanas | Spanish only (`es`) | `/home/link2dawood/projects/numero-semanas` |
+| Viikkonro / Viikko Nro | Finnish only (`fi`) | `/home/link2dawood/projects/Viikkonro` |
+
+Windows paths:
+
+```text
+Weeknr.date:   \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\weeknr-date
+NumeroSemanas: \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\numero-semanas
+Viikkonro:     \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\Viikkonro
+```
+
+1. **Check all three projects first.** Read each project's instructions and inspect the actual equivalent implementation, tests, documentation, and task records. Identify the target project and language explicitly. A missing task-log entry alone does not prove the work is pending.
+2. **Complete the task wherever it is pending.** If the work is applicable and pending in two projects, do both. If it is applicable and pending in all three, do all three in the same task. This is the user's standing authorization; do not ask again just because the task spans these repositories. An explicit instruction limiting a particular task to one project takes precedence.
+3. **Update all relevant files.** Finish the implementation and associated documentation, tests, and generated-source changes needed in each affected project. Preserve existing completed work and unrelated local changes. Use each project's architecture, calendar data, holidays, branding, URLs, and release workflow.
+4. **Keep languages separate.** Weeknr.date uses Dutch only, NumeroSemanas uses Spanish only, and Viikkonro uses Finnish only. Use the target language for task definitions and website text, metadata, structured data, generated documents, and AI-facing content. Localize equivalent features rather than copying another site's language or country-specific data.
+5. **Record every task in both files.** Append matching task records to `README.md` and `config.env` in every changed project. Include task ID, date, target project, language, scope, status, validation, and outcome. Update the records as work progresses and preserve previous history. Keep this rule synchronized across all three projects.
+6. **Report all three websites.** For each site, report its language, starting status, final status, checked/changed file paths, validation results, and remaining work or blockers. Starting statuses are `pending`, `completed`, `not_applicable`, `blocked`, or `not_checked`. Explain inapplicable or inaccessible projects; never claim unchecked or unfinished work is complete. Validate each changed project with appropriate checks and finish accessible work when another project is blocked.
+
+Read [`AGENTS.md`](AGENTS.md) for the synchronized shared instructions, [`README.md`](README.md) and [`config.env`](config.env) for website URLs and task records. The cross-project report is `/home/link2dawood/projects/Viikkonro/docs/CROSS_PROJECT_TASK_REPORT.md`.
+
 This file gives Claude Code the repository-specific rules needed to change
 Viikkonro safely. Keep it aligned with the code whenever commands, deployment,
 or major architecture change.
@@ -28,9 +55,8 @@ suggestions, growth plans, and CTR work.
   `X-Robots-Tag` entry in `vercel.json` or an API response.
 - As of the 2026-11-23 removal, the only robots directives left are on
   `/tiimin-lomat/suunnittelu` (the auth-gated private app, the one mandatory
-  exception), `/nimipaivat/tanaan` on days the verified almanac has no entry
-  (reinstated 2026-11-29, see `docs/noindex.md`), and the JSON API and billing
-  responses, all listed in `docs/noindex.md`. Every public page, prerendered document, and downloadable
+  exception) and the JSON API and billing responses, all listed in
+  `docs/noindex.md`. Every public page, prerendered document, and downloadable
   asset family is `index, follow`, including PDFs, ICS feeds and both widget
   documents. Re-adding a `noindex` anywhere else is also a registry decision:
   record it in `docs/noindex.md` first.
