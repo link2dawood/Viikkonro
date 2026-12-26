@@ -1,14 +1,11 @@
 // Year index hub (/kaikki-vuodet): the single crawlable entry point for the
-// published years that sit outside the indexable window.
+// published years the homepage does not feature.
 //
-// Why this page exists: isIndexable() (seo.js) indexes dated hub families only
-// for currentYear-1..currentYear+2. The homepage used to link every year in
-// PRERENDER_MIN_YEAR..PRERENDER_MAX_YEAR directly, so ~11 of the 16 year pills
-// pointed at sitemap-excluded pages from the site's strongest page. Those years stay
-// live and useful for visitors, and their week pages stay indexable across the
-// full horizon, so they still need a crawl path - just not one competing for
-// attention on the homepage. This hub is that path: the homepage links the
-// in-window years plus this page, and this page links everything else.
+// Why this page exists: the homepage features only the years people search for
+// now. It used to link every year in PRERENDER_MIN_YEAR..PRERENDER_MAX_YEAR,
+// which spread its links across years with little demand. The other years stay
+// live and useful, so they still need a crawl path. This hub is that path: the
+// homepage links the featured years plus this page, and this page links the rest.
 //
 // Distinct intent (not a duplicate of /vuosi-{year}): it answers "which years
 // does this site publish, and where do I start", which no single year page can.
@@ -22,9 +19,9 @@ import {
 
 export const YEAR_INDEX_PATH = "/kaikki-vuodet";
 
-// The indexable window isIndexable() applies to dated hub families. Kept here
-// as the single source the page copy, the homepage split and the FAQ all read,
-// so the three can never disagree with seo.js about which years are featured.
+// The years the homepage features directly. Kept here as the single source the
+// page copy, the homepage split and the FAQ all read. This is narrower than the
+// sitemap window in isIndexable(), which runs to PRERENDER_MAX_YEAR.
 export const INDEX_WINDOW_BACK = 1;
 export const INDEX_WINDOW_FORWARD = 2;
 
@@ -106,7 +103,7 @@ export function yearIndexFaqs(date = new Date()) {
     {
       q: `Toimivatko myöhempien vuosien sivut jo nyt?`,
       a: later.length
-        ? `Kyllä. Vuosien ${later[0]}-${later.at(-1)} viikkonumerot on laskettu ISO 8601 -säännöillä, joten ne ovat valmiita ja pysyviä. Pyhäpäivien ja koululomien kaltaiset tiedot vahvistetaan vasta lähempänä kyseistä vuotta.`
+        ? `Kyllä. Vuosien ${later[0]}-${later.at(-1)} viikkonumerot on laskettu ISO 8601 -säännöillä, joten ne ovat valmiita ja pysyviä. Myös pyhäpäivät on laskettu valmiiksi. Koululomat ja maksupäivät vahvistetaan vasta lähempänä kyseistä vuotta.`
         : `Kyllä. Jokaisen julkaistun vuoden viikkonumerot on laskettu ISO 8601 -säännöillä, joten ne ovat valmiita ja pysyviä.`,
     },
     {

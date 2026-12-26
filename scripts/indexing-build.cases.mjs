@@ -131,7 +131,7 @@ test("the six Search Console examples are eligible for indexing", () => {
   }
 });
 
-test("non-week dated pages keep the pruned indexing window, every other year still crawlable", () => {
+test("non-week dated pages are listed from last year to the end of the horizon, every other year still crawlable", () => {
   const sitemap = readSitemap();
   const year = Number(read("dist/index.html").match(/name="viikkonro-render-day" content="(\d{4})-/)?.[1]);
   assert.ok(Number.isInteger(year) && year > 2000, "build year comes from the rendered day");
@@ -140,13 +140,22 @@ test("non-week dated pages keep the pruned indexing window, every other year sti
   // then restored the forward half on 2026-11-30 once Search Console data was
   // read: the archive years really did draw impressions at position ~15 with
   // almost no clicks, but currentYear+3..+4 averaged position 9.2 and carried
-  // the best-converting printable pages. Floor stays at currentYear-1, ceiling
-  // back to currentYear+4. Weeks and named holidays keep their own
-  // full-horizon windows, asserted above.
-  for (const pageYear of [year - 1, year, year + 1, year + 2, year + 3, year + 4]) {
+  // the best-converting printable pages. On 2026-12-26 the owner asked for every
+  // event and calendar through the full horizon, so the ceiling is now
+  // currentYear+9; the floor stays at currentYear-1. Weeks and named holidays
+  // keep their own full-horizon windows, asserted above.
+  for (const pageYear of Array.from({ length: 11 }, (_, i) => year - 1 + i)) {
     const pathname = `/kuukausi-10-${pageYear}`;
     assert.match(read(`dist${pathname}.html`), /<meta\s+name="robots"\s+content="index, follow/);
     assert.ok(sitemap.includes(`https://viikkonro.fi${pathname}</loc>`), pathname);
+  }
+  for (const family of ["joulu", "loppiainen", "aitienpaiva", "liputuspaivat", "pyhapaivat", "kesaaika"]) {
+    assert.ok(sitemap.includes(`https://viikkonro.fi/${family}-${year + 9}</loc>`), `${family}-${year + 9}`);
+  }
+  // Payment dates follow yearly official decisions and stop at currentYear+4.
+  for (const family of ["kelan-maksupaivat", "elakkeen-maksupaivat"]) {
+    assert.ok(sitemap.includes(`https://viikkonro.fi/${family}-${year + 4}</loc>`), `${family}-${year + 4}`);
+    assert.ok(!sitemap.includes(`https://viikkonro.fi/${family}-${year + 5}</loc>`), `${family}-${year + 5}`);
   }
   // Pruning a year must not orphan it: it stays prerendered, live and linked
   // from the year-index hub, which is what keeps the crawl path intact.
@@ -154,7 +163,7 @@ test("non-week dated pages keep the pruned indexing window, every other year sti
   // docs/noindex.md) a pruned year keeps index, follow in its markup; the
   // pruning now shows up as sitemap exclusion only.
   const hub = read("dist/kaikki-vuodet.html");
-  for (const pageYear of [year - 3, year - 2, year + 5, year + 6]) {
+  for (const pageYear of [year - 3, year - 2]) {
     const pathname = `/kuukausi-10-${pageYear}`;
     assert.match(read(`dist${pathname}.html`), /<meta\s+name="robots"\s+content="index, follow/);
     assert.ok(!sitemap.includes(`https://viikkonro.fi${pathname}</loc>`), pathname);
@@ -165,7 +174,7 @@ test("non-week dated pages keep the pruned indexing window, every other year sti
   }
   assert.match(hub, /<meta\s+name="robots"\s+content="index, follow/);
   assert.ok(sitemap.includes("https://viikkonro.fi/kaikki-vuodet</loc>"), "the hub carrying those links is itself indexable");
-  assert.ok(read("dist/llms-full.txt").includes(`${year - 1}-${year + 4} window`));
+  assert.ok(read("dist/llms-full.txt").includes(`${year - 1}-${year + 9} window`));
 });
 
 test("dataset landing pages reuse the shared Dataset and link real download formats", () => {

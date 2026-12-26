@@ -159,8 +159,9 @@ the `urlset` template assembly plus the `<image:image>` block in
 section. Indexability is governed by `isIndexable()`, which applies to HTML
 routes only: valid week pages use
 `PRERENDER_MIN_YEAR`..`PRERENDER_MAX_YEAR`; other dated pages
-keep `currentYear-2`..`currentYear+4`, with named-holiday pages retaining
-their full-horizon exception. PDFs never reach `isIndexable()`: their
+use `currentYear-1`..`PRERENDER_MAX_YEAR`, except payment-date and school-break
+pages, which stop at `currentYear+4`. Named-holiday pages keep their
+full-horizon exception. PDFs never reach `isIndexable()`: their
 sitemap entries are built from the same horizon loops and path builders that
 generate the files (see rule 5). Pages outside their applicable window
 are correctly *excluded* from the sitemap (this is intentional, not a bug,
@@ -203,7 +204,7 @@ rule in `vercel.json`. Asserted by `src/data/pdfCanonical.test.js`.
 **Never**: canonicalize a PDF to its HTML page. PDFs are generated across
 the full `PRERENDER_MIN_YEAR`..`PRERENDER_MAX_YEAR` horizon while
 `isIndexable()` includes week pages across the full publishing horizon and
-narrows other dated pages to `currentYear-2`..`currentYear+4`, so such a canonical
+drops other dated pages before `currentYear-1`, so such a canonical
 can point at a pruned month or calendar page. See the 2026-10-22 amendment.
 
 **Downloadable assets are crawlable and indexable.** One policy covers every
@@ -516,6 +517,17 @@ Before considering an SEO/routing/schema-touching task done:
 
 ## Amendments
 
+- 2026-12-26: the owner asked for all events, holidays and other yearly pages to
+  be ready through 2035. The dated-family ceiling in `isIndexable()` and
+  `prerender.js` goes from `currentYear+4` to `PRERENDER_MAX_YEAR`; the floor
+  stays at `currentYear-1`. The pages already existed and were served
+  `index, follow`; they now enter the sitemap and carry page-level schema.
+  Kept at `currentYear+4`: Kela and pension payment dates, `/joululoma-` and
+  `/koululomat-`, because those dates follow yearly official decisions and
+  later years would be guesses. Tradeoff: about 220 more sitemap URLs for years
+  with little search demand today. The 2029-2030 pages did earn clicks after the
+  2026-11-30 extension. If 2031-2035 pages draw impressions without clicks,
+  lower the ceiling again.
 - 2026-11-23: the user explicitly approved submitting every generated PDF in
   the sitemap, superseding the 2026-10-06 exclusion. A new `sitemap-pdfs.xml`
   child lists all 1,043 files, built from the same horizon loops and

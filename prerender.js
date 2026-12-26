@@ -23,7 +23,7 @@ import PDFDocument from "pdfkit";
 import { buildTemplates } from "./scripts/build-templates.mjs";
 import { TEMPLATE_PATH, TEMPLATES, TEMPLATE_DEFAULT_YEAR, templateBySlug, templatePath } from "./src/platform/templates/catalog.js";
 import { templateNodes } from "./src/platform/templates/schema.js";
-import { templatePdfPath } from "./src/data/seo.js";
+import { OFFICIAL_DATE_FAMILY, templatePdfPath } from "./src/data/seo.js";
 import { toCsv } from "./src/platform/export/csv.js";
 import { monthRows } from "./src/platform/calendar/model.js";
 import {
@@ -290,8 +290,8 @@ const routes = routeCandidates;
 
 // Valid week pages are indexable across the full publishing horizon so
 // historical and future dates remain searchable. Other dated pages use
-// currentYear-1..currentYear+2 (narrowed from currentYear-2..currentYear+4 on
-// 2026-11-21; see isIndexable() in src/data/seo.js for the rationale and keep
+// currentYear-1..PRERENDER_MAX_YEAR, except OFFICIAL_DATE_FAMILY, which stops at
+// currentYear+4 (see isIndexable() in src/data/seo.js for the rationale and keep
 // the two windows identical).
 // Out-of-window pages remain prerendered and crawlable but leave the sitemap
 // and lose their page-level schema. Since the 2026-11-23 no-noindex decision
@@ -299,7 +299,8 @@ const routes = routeCandidates;
 // It governs HTML routes only. PDFs are never sitemap entries and carry no
 // per-family canonical header, so a PDF path never reaches this function.
 const INDEX_MIN_YEAR = currentYear - 1;
-const INDEX_MAX_YEAR = currentYear + 4;
+const INDEX_MAX_YEAR = PRERENDER_MAX_YEAR;
+const OFFICIAL_DATE_MAX_YEAR = currentYear + 4;
 const WEEK_INDEX_MIN_YEAR = PRERENDER_MIN_YEAR;
 const WEEK_INDEX_MAX_YEAR = PRERENDER_MAX_YEAR;
 const isIndexable = (p) => {
@@ -318,7 +319,7 @@ const isIndexable = (p) => {
   const m = p.match(/-(\d{4})(?:-(?:alkuvuosi|loppuvuosi))?$/);
   if (!m) return true; // static pages have no year → always indexable
   const y = Number(m[1]);
-  return y >= INDEX_MIN_YEAR && y <= INDEX_MAX_YEAR;
+  return y >= INDEX_MIN_YEAR && y <= (OFFICIAL_DATE_FAMILY.test(p) ? OFFICIAL_DATE_MAX_YEAR : INDEX_MAX_YEAR);
 };
 
 let template = fs.readFileSync(path.join(distDir, "index.html"), "utf-8");
@@ -5661,7 +5662,7 @@ const llmsFull =
     "",
     "- Purpose: instant ISO 8601 week-number lookup (\"what week is it today / on this date\") plus a full Finnish calendar reference: public holidays, flag days, name days, school holidays, quarters, months, printable calendars and PDF/CSV downloads.",
     "- No login, no paywall, no backend at request time — a prerendered React single-page app. Every meaningful URL is rendered to static HTML at build time (not just the homepage), so crawlers and AI agents see full content without executing JavaScript.",
-    `- Date horizon: every dated resource (week, month, year, quarter pages; PDFs; JSON feeds) exists for years ${PRERENDER_MIN_YEAR}-${PRERENDER_MAX_YEAR}. Valid week pages use the full ${WEEK_INDEX_MIN_YEAR}-${WEEK_INDEX_MAX_YEAR} indexing window and appear in the sitemap; other dated pages keep the ${INDEX_MIN_YEAR}-${INDEX_MAX_YEAR} window, with named-holiday pages retaining their full-horizon exception. Out-of-window HTML pages stay online, prerendered and crawlable with index, follow, and are excluded from the sitemap. PDFs are generated in every year of the horizon, remain crawlable, are linked from their HTML page and are submitted in the sitemap; the HTML page carries the fuller context and stays the preferred citable source. All years remain reachable by direct URL regardless of index status.`,
+    `- Date horizon: every dated resource (week, month, year, quarter pages; PDFs; JSON feeds) exists for years ${PRERENDER_MIN_YEAR}-${PRERENDER_MAX_YEAR}. Valid week pages use the full ${WEEK_INDEX_MIN_YEAR}-${WEEK_INDEX_MAX_YEAR} indexing window and appear in the sitemap; other dated pages keep the ${INDEX_MIN_YEAR}-${INDEX_MAX_YEAR} window, except Kela and pension payment dates, which are listed through ${OFFICIAL_DATE_MAX_YEAR}, with named-holiday pages retaining their full-horizon exception. Out-of-window HTML pages stay online, prerendered and crawlable with index, follow, and are excluded from the sitemap. PDFs are generated in every year of the horizon, remain crawlable, are linked from their HTML page and are submitted in the sitemap; the HTML page carries the fuller context and stays the preferred citable source. All years remain reachable by direct URL regardless of index status.`,
     "- The contact form is the only feature that talks to a third party (Web3Forms, client-side only); everything else — week/date math, holiday and flag-day dates, name-day lookups — is computed locally from deterministic rules, not fetched from an external API.",
     "- For ISO 8601 rules, Finnish holiday/flag-day definitions and how entities relate to each other, see llms-glossary.txt rather than this file.",
     "",
@@ -5762,7 +5763,7 @@ const llmsFull =
     "",
     "Reference / meta pages",
     "  /  — homepage: current ISO week number and a date-to-week lookup",
-    `  ${YEAR_INDEX_PATH}  — year index: every published year ${PRERENDER_MIN_YEAR}-${PRERENDER_MAX_YEAR} with its ISO week count, and the crawl path to the year pages outside the indexable window`,
+    `  ${YEAR_INDEX_PATH}  — year index: every published year ${PRERENDER_MIN_YEAR}-${PRERENDER_MAX_YEAR} with its ISO week count, and the crawl path to the year pages the homepage does not feature`,
     "  /ukk  — full FAQ page (Finnish; same content as the FAQ section of this document)",
     "  /avoin-data  — documentation for the /data/ JSON feeds and the /api/ alias",
     `  ${CHROME_EXTENSION_PATH}  — landing page for the free "${EXTENSION_FACTS.name}" Chrome extension (current ISO week number in the browser toolbar, week dates, flag days, school holidays, "vk 42" address-bar search): ${EXTENSION_FACTS.storeUrl}`,
