@@ -210,10 +210,11 @@ introductory answers and interactive tools.
 - No sticky, floating, overlay, interstitial, or auto-inserted placement may
   cover or imitate functional controls.
 - The reserved slot dimensions must remain in place while an approved creative
-  loads: 120 px minimum for desktop banners and 280 px for mobile/rectangle
-  placements. This is the CLS budget protection.
-- A slot must collapse entirely when ads are disabled or consent is unavailable;
-  it must not leave an empty card that looks unfinished.
+  loads: 280 px on every viewport since 2026-12-26 (filled desktop units
+  measured 248 to 280 px, so the earlier 120 px still moved content). The empty
+  box is prerendered; the `<ins>` is not. This is the CLS budget protection.
+- An unfilled slot collapses entirely, but only while it is below the viewport.
+  Collapsing it on screen would itself move the content being read.
 - Ad requests and the AdSense script remain consent-gated by the certified CMP.
   The layout-preview flag must never be used as the ad-serving switch.
 - Re-run mobile and desktop Lighthouse plus real-user CWV monitoring after the

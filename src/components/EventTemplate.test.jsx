@@ -36,6 +36,8 @@ describe("the shared event template", () => {
     // 2. the countdown: 22.11.2026 to 24.12.2026 is 32 days
     expect(html).toContain("Jouluaattoon on 32 päivää (torstaina 24. joulukuuta 2026).");
     expect(html).toContain('class="event-countdown-days">32<');
+    // The live clock's line is reserved, so it cannot push the page down later.
+    expect(html).toContain('<span class="event-countdown-clock">\u00a0</span>');
     // 3. the day-off verdict
     expect(html).toContain("Onko jouluaatto 2026 vapaapäivä?");
     // 4. next year's page, 5. the calendar CTA

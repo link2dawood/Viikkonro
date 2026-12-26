@@ -989,7 +989,7 @@ h2 {
   flex-direction: column;
 }
 .stat-card .val {
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-family: "Bricolage Grotesque", "Bricolage Grotesque Fallback", sans-serif;
   font-size: 30px;
   font-weight: 700;
   color: var(--accent-deep);
