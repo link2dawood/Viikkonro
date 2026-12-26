@@ -258,17 +258,9 @@ test("no prerendered page is noindexed and the sitemap stays a subset of them", 
     robotsOf(read("dist/tiimin-lomat/suunnittelu.html")).includes("noindex"),
     "the private app keeps its approved noindex",
   );
-  // The name-day exception is conditional, so verify it rather than permit it:
-  // noindex exactly when this build day has no verified name-day entry. The
-  // heading only renders on the branch that has names to list, so it is the
-  // artifact-level signal for "today has data".
-  const nameDayToday = read("dist/nimipaivat/tanaan.html");
-  assert.equal(
-    robotsOf(nameDayToday).includes("noindex"),
-    !nameDayToday.includes("Kuka viettää nimipäivää tänään?"),
-    "/nimipaivat/tanaan is noindexed exactly on build days with no verified name-day data",
-  );
-  // The seeded date pages are never covered by the exception.
+  // The former name-day exception was removed on 2026-12-26.
+  assert.ok(!robotsOf(read("dist/nimipaivat/tanaan.html")).includes("noindex"), "/nimipaivat/tanaan is indexable");
+  // The seeded date pages stay indexable too.
   for (const seeded of ["dist/nimipaivat/01-02.html", "dist/nimipaivat/01-03.html"]) {
     assert.match(robotsOf(read(seeded)), /^index/, seeded);
   }

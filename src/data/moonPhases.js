@@ -9,7 +9,8 @@
 // within a couple of minutes (see calendarTools.test.js). Times are shown in
 // Finnish time (Europe/Helsinki), so summer time is handled by the platform's
 // time-zone data, and rounded to the minute.
-import { fmtFullFi, isoWeek, isoYear, M_FULL, WD, WD_ESSIVE } from "../components/dateUtils.js";
+import { fmtFullFi, isoWeek, isoYear, M_FULL, PRERENDER_MAX_YEAR, WD, WD_ESSIVE } from "../components/dateUtils.js";
+import { holidaysInYear } from "./holidays.js";
 
 export const moonPath = (year) => `/kuun-vaiheet-${year}`;
 export const SYNODIC_MONTH = 29.530588861;
@@ -226,6 +227,52 @@ function fullMoonGaps(year) {
   return { min: fmt(Math.min(...gaps)), max: fmt(Math.max(...gaps)) };
 }
 
+// Official holidays that fall on a full or new moon (Finnish local date).
+export function holidayMoons(year) {
+  const events = moonPhasesInYear(year).filter((e) => e.phase === "taysikuu" || e.phase === "uusikuu");
+  return holidaysInYear(year)
+    .filter((h) => h.official)
+    .flatMap((h) =>
+      events.filter((e) => e.date.getTime() === h.date.getTime()).map((e) => ({ holiday: h, moon: e })),
+    );
+}
+
+// Easter next to the first astronomical full moon on or after 21.3. Easter
+// itself follows the ecclesiastical rule (see holidayPages.js), so the two
+// can disagree; `follows` says whether they agree in this year.
+export function easterMoon(year) {
+  const equinox = new Date(year, 2, 21);
+  const moon = phaseList(year, "taysikuu").find((e) => e.date >= equinox);
+  const easter = holidaysInYear(year).find((h) => h.name === "1. pääsiäispäivä").date;
+  const d = moon.date;
+  const sunday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (7 - d.getDay() || 7));
+  return { moon, easter, follows: sunday.getTime() === easter.getTime() };
+}
+
+export function easterMoonText(year) {
+  const { moon, easter, follows } = easterMoon(year);
+  return `Pääsiäispäivä ${year} on sunnuntai ${fmtFullFi(easter)}. Ensimmäinen tähtitieteellinen täysikuu 21.3. tai sen jälkeen on ${whenFi(moon)}. ${
+    follows
+      ? "Pääsiäinen on sitä seuraava sunnuntai, vaikka päivä lasketaan virallisesti kirkollisen säännön mukaan."
+      : "Pääsiäinen ei tänä vuonna ole sitä seuraava sunnuntai, koska päivä lasketaan kirkollisen säännön mukaan eikä tähtitieteellisen täysikuun perusteella."
+  }`;
+}
+
+export function holidayMoonText(year) {
+  const hits = holidayMoons(year);
+  return hits.length
+    ? `Vuonna ${year} kuun vaihe osuu juhlapäivälle näin: ${joinFi(hits.map(({ holiday, moon }) => `${holiday.name} ${dm(holiday.date)} (${moon.name.toLowerCase()} klo ${moon.time})`))}.`
+    : `Vuonna ${year} yksikään virallinen juhlapäivä ei osu täysikuun eikä uudenkuun päivälle.`;
+}
+
+// The ten published years ending at the publishing horizon, for the
+// cross-year table that links every moon page to the others.
+export const moonOverview = () =>
+  Array.from({ length: 10 }, (_, i) => PRERENDER_MAX_YEAR - 9 + i).map((year) => {
+    const full = phaseList(year, "taysikuu");
+    return { year, count: full.length, first: full[0], blue: blueMoons(year) };
+  });
+
 export function moonMeta(year) {
   const full = phaseList(year, "taysikuu");
   return {
@@ -259,6 +306,8 @@ export function moonFaqs(year) {
       q: `Milloin on uusikuu vuonna ${year}?`,
       a: `Vuoden ${year} uudetkuut Suomen aikaan ovat ${joinFi(nw.map((e) => `${dm(e.date)} klo ${e.time}`))}.`,
     },
+    { q: `Miten täysikuu liittyy pääsiäiseen vuonna ${year}?`, a: easterMoonText(year) },
+    { q: `Osuuko täysikuu tai uusikuu juhlapäivälle vuonna ${year}?`, a: holidayMoonText(year) },
     {
       q: "Kuinka pitkä on kuun kierto?",
       a: `Kuun vaiheet toistuvat keskimäärin 29,53 päivän välein (synodinen kuukausi). Kuun radan soikeuden vuoksi väli vaihtelee: vuonna ${year} täysikuiden väli on lyhimmillään ${gaps.min} ja pisimmillään ${gaps.max}.`,

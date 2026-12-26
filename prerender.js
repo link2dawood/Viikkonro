@@ -312,6 +312,9 @@ const isIndexable = (p) => {
   // 15 holidays across the complete 2020..current+9 publishing horizon are
   // indexable and included in the sitemap.
   if (/^\/pyhat-\d{4}\/[a-z0-9-]+$/.test(p)) return true;
+  // Same moon-page window as isIndexable() in src/data/seo.js.
+  const moon = p.match(/^\/kuun-vaiheet-(\d{4})$/);
+  if (moon) return Number(moon[1]) >= INDEX_MIN_YEAR && Number(moon[1]) <= PRERENDER_MAX_YEAR;
   const m = p.match(/-(\d{4})(?:-(?:alkuvuosi|loppuvuosi))?$/);
   if (!m) return true; // static pages have no year → always indexable
   const y = Number(m[1]);
@@ -3837,6 +3840,16 @@ function moonNodes(year) {
         name: `Täysikuu ${ymd(e.date)} klo ${e.time} (Suomen aikaa, ${e.instant.toISOString().slice(0, 16)}Z)`,
       })),
     },
+    {
+      "@type": "ItemList",
+      "@id": `${canonicalFor(url)}#uudetkuut`,
+      name: `Uudetkuut ${year}`,
+      itemListElement: phaseList(year, "uusikuu").map((e, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: `Uusikuu ${ymd(e.date)} klo ${e.time} (Suomen aikaa, ${e.instant.toISOString().slice(0, 16)}Z)`,
+      })),
+    },
   ];
 }
 
@@ -5920,7 +5933,7 @@ const llmsGlossary =
     llFlagDayLines,
     "A flag day can coincide with a public holiday (e.g. Itsenäisyyspäivä / Independence Day, 6 December, is both a statutory holiday and a flag day).",
     "",
-    `Name days (nimipäivät): the current verified dataset publishes ${nameDayNames().length} personal-name pages across ${nameDayDateKeys().length} calendar dates. Verified entries are exposed via /nimipaiva/{name} and /nimipaivat/{month}-{day}; dates without verified data render no empty name-day rows and are excluded from the sitemap. /nimipaivat/tanaan is indexable only when today's date has verified data.`,
+    `Name days (nimipäivät): the current verified dataset publishes ${nameDayNames().length} personal-name pages across ${nameDayDateKeys().length} calendar dates. Verified entries are exposed via /nimipaiva/{name} and /nimipaivat/{month}-{day}; dates without verified data render no empty name-day rows and are excluded from the sitemap. /nimipaivat/tanaan is indexable every day; on days without verified data it lists no names.`,
     "",
     "School holidays (koululomat): Finnish school holiday weeks — chiefly the February/March ski holiday (hiihtoloma, week varies by municipality) and the autumn holiday (syysloma) — are documented per year at /koululomat-{year}, sourced from official municipal/regional announcements and broken down by city.",
     "",

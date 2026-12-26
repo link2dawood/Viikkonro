@@ -135,14 +135,6 @@ export function todayNameDayMeta(now = new Date()) {
     description: page.available
       ? fitDescription(`Katso nimipäivä tänään ${fmtFullFi(page.date)}: ${names}. Tänään on ${page.weekdayEssive} ja viikko ${page.week}. Avaa päivän tiedot sekä nimien omat nimipäiväsivut.`)
       : `Päivälle ${fmtFullFi(page.date)} ei ole julkaistu nimipäivätietoa Viikko Nron varmennetussa aineistossa. Tarkista päivän viikonpäivä ja viikkonumero.`,
-    // The almanac is a partial seed (see nameDays.js), so on most days this
-    // page can only say "no verified data". llms.txt has always told crawlers
-    // the page "is indexable only when today's date has verified data"; this
-    // makes the code honour that claim. Registered in docs/noindex.md
-    // (user-approved 2026-11-29). Omitted when the day *does* have data, so
-    // those days keep the site-wide DEFAULT_ROBOTS via robotsFor(). The page
-    // becomes permanently indexable by itself once a licensed almanac lands.
-    ...(page.available ? {} : { robots: "noindex, follow" }),
   };
 }
 

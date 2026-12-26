@@ -36,7 +36,7 @@ describe("name-day SEO pages", () => {
     }
   });
 
-  it("uses Finland's date for the today route and noindexes days with no verified data", () => {
+  it("uses Finland's date for the today route and keeps days with no verified data indexable", () => {
     const now = new Date("2026-08-03T22:30:00Z");
     const page = todayNameDayPage(now);
     const meta = todayNameDayMeta(now);
@@ -44,10 +44,9 @@ describe("name-day SEO pages", () => {
     expect(page.date.getMonth()).toBe(7);
     expect(page.date.getDate()).toBe(4);
     expect(page.available).toBe(false);
-    // Registered exception, user-approved 2026-11-29 (docs/noindex.md): the
-    // page may not invite clicks for "nimipäivä tänään" on a day it can only
-    // answer "no verified data". llms.txt already stated this contract.
-    expect(meta.robots).toBe("noindex, follow");
+    // No robots value: the site default (index, follow) applies every day,
+    // removal approved 2026-12-26 (docs/noindex.md).
+    expect(meta.robots).toBeUndefined();
   });
 
   it("leaves a day with verified data indexable under the site default", () => {

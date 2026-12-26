@@ -3020,6 +3020,16 @@ export function moonNodes(year) {
         name: `Täysikuu ${ymd(e.date)} klo ${e.time} (Suomen aikaa, ${e.instant.toISOString().slice(0, 16)}Z)`,
       })),
     },
+    {
+      "@type": "ItemList",
+      "@id": `${canonicalFor(url)}#uudetkuut`,
+      name: `Uudetkuut ${year}`,
+      itemListElement: phaseList(year, "uusikuu").map((e, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: `Uusikuu ${ymd(e.date)} klo ${e.time} (Suomen aikaa, ${e.instant.toISOString().slice(0, 16)}Z)`,
+      })),
+    },
   ];
 }
 
