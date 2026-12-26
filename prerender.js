@@ -312,6 +312,9 @@ const isIndexable = (p) => {
   // 15 holidays across the complete 2020..current+9 publishing horizon are
   // indexable and included in the sitemap.
   if (/^\/pyhat-\d{4}\/[a-z0-9-]+$/.test(p)) return true;
+  // Same moon-page window as isIndexable() in src/data/seo.js.
+  const moon = p.match(/^\/kuun-vaiheet-(\d{4})$/);
+  if (moon) return Number(moon[1]) >= INDEX_MIN_YEAR && Number(moon[1]) <= PRERENDER_MAX_YEAR;
   const m = p.match(/-(\d{4})(?:-(?:alkuvuosi|loppuvuosi))?$/);
   if (!m) return true; // static pages have no year → always indexable
   const y = Number(m[1]);
@@ -3835,6 +3838,16 @@ function moonNodes(year) {
         "@type": "ListItem",
         position: i + 1,
         name: `Täysikuu ${ymd(e.date)} klo ${e.time} (Suomen aikaa, ${e.instant.toISOString().slice(0, 16)}Z)`,
+      })),
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${canonicalFor(url)}#uudetkuut`,
+      name: `Uudetkuut ${year}`,
+      itemListElement: phaseList(year, "uusikuu").map((e, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: `Uusikuu ${ymd(e.date)} klo ${e.time} (Suomen aikaa, ${e.instant.toISOString().slice(0, 16)}Z)`,
       })),
     },
   ];

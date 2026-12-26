@@ -20,6 +20,7 @@ import QuickFacts from "../components/QuickFacts";
 import SEO from "../components/SEO";
 import { canonicalFor, monthFaqs, monthMeta, monthPdfPath, monthStats } from "../data/seo";
 import { flagDaysInYear } from "../data/flagDayPages";
+import { moonPath, moonPhasesInYear } from "../data/moonPhases";
 import { holidayLinkPath } from "../data/holidayPages";
 import { schoolHolidayPeriodsInWeek } from "../data/schoolHolidayPages";
 import NotFound from "./NotFound";
@@ -221,6 +222,17 @@ const WeeksInEachMonth = ({ month: pMonth, year: pYear } = {}) => {
           </Link>
         )}
       </div>
+
+      <section className="prose">
+        <h2>Kuun vaiheet {M_INESSIVE[mi]} {y}</h2>
+        <p>
+          {moonPhasesInYear(y)
+            .filter((e) => e.month === m && (e.phase === "taysikuu" || e.phase === "uusikuu"))
+            .map((e) => `${e.name} ${e.date.getDate()}.${m}. klo ${e.time}`)
+            .join(", ")}
+          . Koko vuosi: <Link to={moonPath(y)}>kuun vaiheet {y}</Link>.
+        </p>
+      </section>
 
       <section className="prose">
         <h2>Usein kysytyt kysymykset</h2>

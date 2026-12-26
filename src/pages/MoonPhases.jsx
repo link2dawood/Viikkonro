@@ -14,7 +14,10 @@ import {
   PHASES,
   PHASES_CHECKED,
   blueMoons,
+  easterMoonText,
+  holidayMoonText,
   monthTable,
+  moonOverview,
   moonFaqs,
   moonMeta,
   moonPath,
@@ -166,6 +169,44 @@ const MoonPhases = ({ year }) => {
                       : "-"}
                   </td>
                 ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <section className="prose">
+        <h2>Pääsiäinen ja täysikuu {y}</h2>
+        <p>
+          {easterMoonText(y)} Katso myös <Link to={`/pyhapaivat-${y}`}>pyhäpäivät {y}</Link>.
+        </p>
+
+        <h2>Täysikuu ja uusikuu juhlapäivinä {y}</h2>
+        <p>{holidayMoonText(y)}</p>
+
+        <h2>Täysikuut eri vuosina</h2>
+      </section>
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Vuosi</th>
+              <th scope="col">Täysikuita</th>
+              <th scope="col">Ensimmäinen täysikuu</th>
+              <th scope="col">Sininen kuu</th>
+            </tr>
+          </thead>
+          <tbody>
+            {moonOverview().map((row) => (
+              <tr key={row.year}>
+                <th scope="row">
+                  {row.year === y ? row.year : <Link to={moonPath(row.year)}>Kuun vaiheet {row.year}</Link>}
+                </th>
+                <td>{row.count}</td>
+                <td>
+                  {dm(row.first.date)} klo {row.first.time}
+                </td>
+                <td>{row.blue.length ? row.blue.map((e) => dm(e.date)).join(", ") : "Ei"}</td>
               </tr>
             ))}
           </tbody>

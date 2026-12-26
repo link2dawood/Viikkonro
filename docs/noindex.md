@@ -37,6 +37,7 @@ schema, sitemap eligibility, and crawlable internal links, per
 | Calendar subscriptions (`/ics/*`) | `X-Robots-Tag` on `/ics/(.*)` in `vercel.json` | Site owner | 2026-11-23 | 2026-11-23 |
 | Template exports (`/pohjat/*`) | `X-Robots-Tag` on `/pohjat/(.*)` in `vercel.json` | Site owner | 2026-11-23 | 2026-11-23 |
 | Data directory listings (`/data/index.json`, `/data/*/index.json`) | `X-Robots-Tag` rules in `vercel.json` | Site owner | 2026-11-23 | 2026-11-23 |
+| `/nimipaivat/tanaan` on days with no verified name-day entry | conditional `robots` in `src/data/nameDayPages.js` | Site owner ("remove all no index tags from content pages") | 2026-12-26 | 2026-12-26 |
 
 Every row above was removed in one pass on 2026-11-23. One of them has since
 been reinstated for a single page; see "Reinstated" below. Apart from that
@@ -44,6 +45,9 @@ page, no page, prerendered document, or downloadable asset family on the site
 is served `noindex`.
 
 ## Reinstated
+
+The row below was removed again on 2026-12-26 (last row of the table above).
+The reasons for the 2026-11-29 reinstatement are kept for the record.
 
 | Page or route family | Source of the noindex | Approved by | Approved on | Reinstated on |
 | --- | --- | --- | --- | --- |

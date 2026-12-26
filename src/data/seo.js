@@ -23,6 +23,13 @@ export function isIndexable(p, currentYear = new Date().getFullYear()) {
   // 15 holidays across the complete 2020..current+9 publishing horizon are
   // indexable and included in the sitemap.
   if (/^\/pyhat-\d{4}\/[a-z0-9-]+$/.test(p)) return true;
+  // Moon pages are computed astronomy, distinct every year: the whole forward
+  // publishing horizon is listed (owner request 2026-12-26).
+  const moon = p.match(/^\/kuun-vaiheet-(\d{4})$/);
+  if (moon) {
+    const year = Number(moon[1]);
+    return year >= currentYear - 1 && year <= PRERENDER_MAX_YEAR;
+  }
   if (/^\/widget\b/.test(p) || p === "/404") return false;
   const m = p.match(/-(\d{4})(?:-(?:alkuvuosi|loppuvuosi))?$/);
   if (!m) return true; // static pages have no year -> always indexable
