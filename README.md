@@ -29,6 +29,40 @@
 
 **What week is it?** In Finland that is an everyday question, and [viikkonro.fi](https://viikkonro.fi) answers it: the current week number, the week of any date, and the calendars, holidays and working days that matter in practice.
 
+## Related websites and task rules
+
+These projects share the week-number, calendar, and date-tool niche. Before defining or carrying out a task, identify the target project and use its language. Similar features must still use each site's own calendar data, holidays, branding, and URLs.
+
+| Project | Website | WSL project path | Required website language |
+| --- | --- | --- | --- |
+| Weeknr.date | [weeknr.date](https://weeknr.date) | `/home/link2dawood/projects/weeknr-date` | Dutch only (`nl`) |
+| NumeroSemanas | [numerosemanas.es](https://numerosemanas.es) | `/home/link2dawood/projects/numero-semanas` | Spanish only (`es`) |
+| Viikkonro / Viikko Nro | [viikkonro.fi](https://viikkonro.fi) | `/home/link2dawood/projects/Viikkonro` | Finnish only (`fi`) |
+
+Windows paths for the same projects:
+
+```text
+Weeknr.date:   \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\weeknr-date
+NumeroSemanas: \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\numero-semanas
+Viikkonro:     \\wsl.localhost\Ubuntu-24.04\home\link2dawood\projects\Viikkonro
+```
+
+The matching machine-readable project registry and task record are in [`config.env`](config.env). This is a non-secret reference file for contributors and agents; Vite does not load it automatically. Runtime environment values still belong in `.env.local` or the deployment environment.
+
+For every task:
+
+1. Read this section and `config.env`, identify the target project and required language explicitly in the task definition, and follow that repository's instructions. Weeknr.date tasks use Dutch, NumeroSemanas tasks use Spanish, and Viikkonro tasks use Finnish. Never confuse these projects or their languages.
+2. Record the task ID, date, target project, language, scope, and status in both this README's task log and `config.env`. Keep the two records synchronized as work progresses, and record validation and outcome before marking the task complete. Append a new task entry rather than overwriting task history.
+3. Use only the target language for website content, including visible text, metadata, structured data, generated documents, and AI-facing content. Localize shared features instead of copying another site's language or country-specific data.
+4. Inspect equivalent work and relevant files in all three sites for every task. Complete it in every applicable project where it is pending; if all three are pending, complete all three. This is the standing authorization unless the user explicitly narrows the task scope. Follow `AGENTS.md` and report each site separately.
+5. Keep project paths, URLs, language rules, and task records consistent in both files whenever they change.
+
+### Task log
+
+| Task ID | Date | Target project | Website language | Scope | Status | Validation / outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| PROJECT_REGISTRY_20261224 | 2026-12-24 | Viikkonro | Finnish (`fi`) | Document all three related websites, WSL/Windows paths, language rules, and ongoing task-recording requirements in README.md and config.env. | Complete | All three project directories verified; website identities checked against their READMEs; language mapping confirmed by the user; registry consistency and diff whitespace checked. |
+
 ## Why this matters
 
 Finland runs on week numbers. Schools, workplaces, shift rotas and public services schedule by them: "vko 38", "viikolla 40". Getting them right is harder than it looks.
@@ -223,3 +257,27 @@ The MIT License covers the code in this repository. It does not cover:
 - **The Viikko Nro name and logo.** You are welcome to fork the code, but please give your fork its own name and branding.
 
 Calendar facts themselves (week numbers, dates of public holidays) are not copyrightable, and the JSON feeds at `/data/` are free to use. Attribution to Viikko Nro is appreciated.
+
+## Shared pending-work workflow
+
+The project-wide instructions are in [`AGENTS.md`](AGENTS.md). For every task, inspect the equivalent work in **all three websites** and their relevant files. Record evidence of whether each is pending, completed, not applicable, blocked, or not checked. Complete the work in every applicable project where it is pending; if all three are pending, complete it in all three. This is the standing authorization unless the user explicitly limits a task's scope.
+
+Use Weeknr.date's Dutch, NumeroSemanas' Spanish, and Viikkonro's Finnish. Update each affected project's relevant files and validate its implementation. Append matching task records to that project's README and `config.env`. Every final report must state each site's starting/final status, files checked or changed, validation results, and remaining work or blockers. See [`AGENTS.md`](AGENTS.md) for the full rule and the report template.
+
+### Shared workflow task log
+
+| Task ID | Date | Target project | Website language | Scope | Status | Validation / outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| CROSS_PROJECT_PENDING_20261224 | 2026-12-24 | Viikkonro | fi | Define and synchronize the pending-work check, completion rule, and per-project reporting across all three websites. | Complete | Policy copies, instruction links, language mapping, matching task records, and diff whitespace checked in all three projects; documentation-only changes. |
+| CLAUDE_RULE_20261224 | 2026-12-24 | Viikkonro | fi | Put the full mandatory cross-project pending-work rule, language mapping, paths, and reporting requirements at the top of CLAUDE.md in all three projects. | Complete | Identical full rule verified at CLAUDE.md line 3 in all three projects; language mapping, task-record consistency, config syntax, and diff whitespace checks passed. |
+| WEEK_HOLIDAY_LINKS_20261224 | 2026-12-24 | Viikkonro | fi | Viikkosivujen juhlapäivät linkitetään omille sivuilleen, lisätään viikon juhlapäivälista ja poistetaan ajatusviivat (PR 130). | complete | Merged as PR 130. Release gate and CI passed (1472 tests, 53 artifact checks); live pages checked in a browser. Rolling-window noindex commits were left out. |
+| LOW_CTR_TITLES_20261224 | 2026-12-24 | Viikkonro | fi | Uudet otsikot ja kuvaukset sivuille viikkojen määrä vuodessa, työpäivät ja laskiainen (PR 138). | complete | Merged as PR 138. Release gate and CI passed; titles confirmed on the live site. Compare in Search Console from about 2027-01-21. |
+| MOON_PAGES_10Y_20261226 | 2026-12-26 | Viikkonro | fi | Kuun vaiheiden sivut kaikille seuraaville vuosille sivukarttaan, lisää sisältöä, sisäisiä linkkejä ja schema-merkinnät, ei noindex-merkintää sisältösivuilla. | complete | Merged as PR 139 on 2026-12-26. Release gate and CI passed (1476 tests, 53 artifact checks). Live /kuun-vaiheet-2027 carries FAQ, breadcrumb and moon list schema; /kuun-vaiheet-2035 loads. 2036 appears with the first 2027 build. |
+| WEEK_OBSERVANCE_LINKS_20261226 | 2026-12-26 | Viikkonro | fi | Merkkipäivät viikkosivujen listalle. | not_applicable | Not changed: this follow-up addressed a Weeknr.date review note only. |
+| NEW_YEAR_HORIZON_20261224 | 2026-12-24 | Viikkonro | fi | Vuodenvaihteen testit ja julkaisuvuosien raja 1.1.2027 alkaen (PR 135). | complete | PR 135 merged 2026-12-24 (test files only). On 2026-12-26 the full release gate passed on main (PRs 139 and 140 included) with the clock at 2027-01-01: 1476 tests, 53 artifact checks, crawl OK, no timeouts. The home page shows week 53 and /kuun-vaiheet-2036 is built and in the sitemap. Unit tests also pass at 2027-01-04. |
+| LOPPIAINEN_2027_20261224 | 2026-12-24 | Viikkonro | fi | Loppiainen 2027: uusi otsikko, kuuden päivän vapaa ja korjatut päivämäärät (PR 136). | complete | PR 136 merged 2026-12-24; npm run test:predeploy passed. Indexing requests for /pyhat-2027/loppiainen and /loppiainen-2027 are left to the owner. |
+| FLAG_DAYS_20261224 | 2026-12-24 | Viikkonro | fi | Liputuspäiväsivut: liputusajat, päivien tausta ja seuraava liputuspäivä (PR 137). | complete | PR 137 merged 2026-12-24. Facts sourced from the University of Helsinki Almanac Office. |
+| GSC_REVIEW_20261226 | 2026-12-26 | Viikkonro | fi | Search Console -tarkistus ja vuodenvaihteen tehtävät. | complete | Reviewed 26 November to 24 December against the previous 28 days: clicks 4504 to 2723, largely seasonal; sitemap 2589 URLs, 0 errors. Position slips: vuosilomalaskuri 7.3 to 13.3, kalenteri-2027 5.9 to 7.7, elakkeen-maksupaivat-2027 6.8 to 8.9. Follow-up: LEAVE_LINKS_20261226. Open: layout shift (CLS 0.21). |
+| LEAVE_LINKS_20261226 | 2026-12-26 | Viikkonro | fi | Sisäiset linkit vuosilomalaskuriin kalenteri-, vuosi-, työpäivä- ja kesäviikkosivuilta (PR 140). | complete | Merged as PR 140 on 2026-12-26. Release gate and CI passed (1476 tests, 53 artifact checks). Links confirmed on the live 2027 calendar, year, June working-day and week 27 pages; week 40 has none, as intended. |
+| MOON_ACCURACY_20261226 | 2026-12-26 | Viikkonro | fi | Kuun vaiheiden laskennan tarkkuus. | not_applicable | No change needed: src/data/moonPhases.js already uses the quarter terms, planetary terms and Delta T, and is tested against NASA times. |
+| BREADCRUMB_SCHEMA_20261226 | 2026-12-26 | Viikkonro | fi | Murupolkujen schema-merkinnät päivätyillä sivuilla. | not_applicable | No change needed: live week, month, holiday, working-day and calendar pages for 2027 carry BreadcrumbList with Finnish labels. |
