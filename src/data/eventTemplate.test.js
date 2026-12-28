@@ -83,7 +83,11 @@ describe("event review dates", () => {
       "/joulu-2026",
       "/loppiainen-2027",
       "/pyhat-2026/itsenaisyyspaiva",
+      "/pyhat-2027/helatorstai",
+      "/pyhat-2027/juhannusaatto",
+      "/pyhat-2027/juhannuspaiva",
       "/pyhat-2027/loppiainen",
+      "/pyhat-2027/paasiaispaiva",
       "/uusi-vuosi-2027",
       "/viikko-53-2026",
     ]);

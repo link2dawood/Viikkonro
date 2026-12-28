@@ -13,19 +13,21 @@ import {
 } from "../components/dateUtils.js";
 import { holidaysInYear } from "./holidays.js";
 import { flagDaysInYear } from "./flagDayPages.js";
-import { countsAsDay } from "./dayRules.js";
+import { countsAsDay, summarizeDayRange } from "./dayRules.js";
 import { eventReviewedAt } from "./eventTemplate.js";
 
 export const VAPPU_UPDATED = "2026-10-12";
 
 // One editorial record per holiday. Dates and official status always come
 // from holidays.js; this registry only supplies stable URLs and explanatory
-// copy for the programmatic landing pages.
+// copy for the programmatic landing pages. `heading` is set where the page
+// answers for the whole celebration rather than its single day.
 export const HOLIDAY_DEFINITIONS = [
   {
     slug: "uudenvuodenpaiva",
     sourceName: "Uudenvuodenpäivä",
     displayName: "Uudenvuodenpäivä",
+    genitive: "Uudenvuodenpäivän",
     seoName: "Uudenvuodenpäivä",
     rule: "Uudenvuodenpäivää vietetään aina 1. tammikuuta.",
     kind: "kiinteä pyhäpäivä",
@@ -34,6 +36,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "loppiainen",
     sourceName: "Loppiainen",
     displayName: "Loppiainen",
+    genitive: "Loppiaisen",
     seoName: "Loppiainen",
     rule: "Loppiaista vietetään aina 6. tammikuuta.",
     kind: "kiinteä pyhäpäivä",
@@ -42,6 +45,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "pitkaperjantai",
     sourceName: "Pitkäperjantai",
     displayName: "Pitkäperjantai",
+    genitive: "Pitkäperjantain",
     seoName: "Pitkäperjantai",
     rule: "Pitkäperjantai on kaksi päivää ennen pääsiäissunnuntaita.",
     kind: "liikkuva pyhäpäivä",
@@ -50,6 +54,8 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "paasiaispaiva",
     sourceName: "1. pääsiäispäivä",
     displayName: "Pääsiäispäivä",
+    genitive: "Pääsiäispäivän",
+    heading: "Pääsiäinen",
     seoName: "Pääsiäinen",
     rule: "Pääsiäispäivä on kevätpäiväntasausta seuraavan täydenkuun jälkeinen sunnuntai kirkollisen laskennan mukaan.",
     kind: "liikkuva pyhäpäivä",
@@ -58,6 +64,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "toinen-paasiaispaiva",
     sourceName: "2. pääsiäispäivä",
     displayName: "Toinen pääsiäispäivä",
+    genitive: "Toisen pääsiäispäivän",
     seoName: "2. pääsiäispäivä",
     rule: "Toinen pääsiäispäivä on pääsiäissunnuntaita seuraava maanantai.",
     kind: "liikkuva pyhäpäivä",
@@ -66,6 +73,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "vappu",
     sourceName: "Vappu",
     displayName: "Vappu",
+    genitive: "Vapun",
     seoName: "Vappu",
     rule: "Vappua vietetään aina 1. toukokuuta.",
     kind: "kiinteä pyhäpäivä",
@@ -75,6 +83,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "helatorstai",
     sourceName: "Helatorstai",
     displayName: "Helatorstai",
+    genitive: "Helatorstain",
     seoName: "Helatorstai",
     rule: "Helatorstai on 39 päivää pääsiäissunnuntain jälkeen ja osuu aina torstaille.",
     kind: "liikkuva pyhäpäivä",
@@ -83,6 +92,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "helluntaipaiva",
     sourceName: "Helluntai",
     displayName: "Helluntaipäivä",
+    genitive: "Helluntaipäivän",
     seoName: "Helluntai",
     rule: "Helluntaipäivä on 49 päivää pääsiäissunnuntain jälkeen ja osuu aina sunnuntaille.",
     kind: "liikkuva pyhäpäivä",
@@ -91,6 +101,8 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "juhannusaatto",
     sourceName: "Juhannusaatto",
     displayName: "Juhannusaatto",
+    genitive: "Juhannusaaton",
+    heading: "Juhannus",
     seoName: "Juhannusaatto",
     rule: "Juhannusaatto on juhannuspäivää edeltävä perjantai, joten se osuu 19.-25. kesäkuuta.",
     kind: "liikkuva juhlapäivä",
@@ -99,7 +111,8 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "juhannuspaiva",
     sourceName: "Juhannuspäivä",
     displayName: "Juhannuspäivä",
-    seoName: "Juhannus",
+    genitive: "Juhannuspäivän",
+    seoName: "Juhannuspäivä",
     rule: "Juhannuspäivä on 20.-26. kesäkuuta väliin osuva lauantai.",
     kind: "liikkuva pyhäpäivä",
   },
@@ -107,6 +120,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "pyhainpaiva",
     sourceName: "Pyhäinpäivä",
     displayName: "Pyhäinpäivä",
+    genitive: "Pyhäinpäivän",
     seoName: "Pyhäinpäivä",
     rule: "Pyhäinpäivä on 31. lokakuuta ja 6. marraskuuta välille osuva lauantai.",
     kind: "liikkuva pyhäpäivä",
@@ -115,6 +129,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "itsenaisyyspaiva",
     sourceName: "Itsenäisyyspäivä",
     displayName: "Itsenäisyyspäivä",
+    genitive: "Itsenäisyyspäivän",
     seoName: "Itsenäisyyspäivä",
     rule: "Suomen itsenäisyyspäivää vietetään aina 6. joulukuuta.",
     kind: "kiinteä pyhäpäivä",
@@ -123,6 +138,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "jouluaatto",
     sourceName: "Jouluaatto",
     displayName: "Jouluaatto",
+    genitive: "Jouluaaton",
     seoName: "Jouluaatto",
     rule: "Jouluaattoa vietetään aina 24. joulukuuta.",
     kind: "kiinteä juhlapäivä",
@@ -131,6 +147,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "joulupaiva",
     sourceName: "Joulupäivä",
     displayName: "Joulupäivä",
+    genitive: "Joulupäivän",
     seoName: "Joulupäivä",
     rule: "Joulupäivää vietetään aina 25. joulukuuta.",
     kind: "kiinteä pyhäpäivä",
@@ -139,6 +156,7 @@ export const HOLIDAY_DEFINITIONS = [
     slug: "tapaninpaiva",
     sourceName: "Tapaninpäivä",
     displayName: "Tapaninpäivä",
+    genitive: "Tapaninpäivän",
     seoName: "Tapaninpäivä",
     rule: "Tapaninpäivää vietetään aina 26. joulukuuta.",
     kind: "kiinteä pyhäpäivä",
@@ -191,6 +209,7 @@ export function holidayPageFor(year, slug) {
   if (!holiday) return null;
   return {
     ...definition,
+    heading: definition.heading ?? definition.displayName,
     year: y,
     date: holiday.date,
     official: holiday.official,
@@ -248,6 +267,8 @@ export function holidayWeekLinks(page) {
     month: {
       path: `/kuukausi-${page.month}-${page.year}`,
       label: `${M_GENITIVE[page.month - 1]} ${page.year}`,
+      // Nominative ("toukokuu 2027") for a bare link or table value.
+      name: `${M_GENITIVE[page.month - 1].slice(0, -1)} ${page.year}`,
     },
     year: {
       path: `/vuosi-${page.year}`,
@@ -424,9 +445,10 @@ export function holidayFaqs(page) {
       a: status,
     },
     {
-      q: `Miten ${page.displayName.toLowerCase()} päivämäärä määräytyy?`,
+      q: `Miten ${page.genitive.toLowerCase()} päivämäärä määräytyy?`,
       a: page.rule,
     },
+    ...nextYearFaq(page),
     ...easterFaq(page),
     ...vappuFaq(page),
     ...helatorstaiFaq(page),
@@ -473,6 +495,14 @@ function easterFaq(page) {
       q: `Milloin pääsiäinen ${page.year} on?`,
       a: `Pääsiäisen pyhät ${page.year} ovat ${text}. Ne ovat ${easterWeeksText(easter)}, ja pääsiäispäivä on aina sunnuntai.`,
     },
+    ...(page.slug === "paasiaispaiva"
+      ? [
+          {
+            q: "Onko kiirastorstai vapaapäivä?",
+            a: `Ei. Kiirastorstai ${fmtShortFi(plusDays(page.date, -3))} on tavallinen työpäivä. Pääsiäisen ensimmäinen arkipyhä on pitkäperjantai ${fmtShortFi(easter[0].date)}.`,
+          },
+        ]
+      : []),
   ];
 }
 
@@ -504,8 +534,155 @@ function juhannusFaq(page) {
       a: "Juhannuksena vietetään Suomen lipun päivää. Liputusasetuksen (383/1978, 4 §) mukaan liputus alkaa juhannusaattona klo 18 ja päättyy juhannuspäivänä klo 21.",
     },
     {
-      q: `Milloin on juhannuspäivä vuonna ${page.year}?`,
-      a: `Juhannuspäivä on lauantaina ${fmtFullFi(planning.jpDate)} (viikko ${page.week}). Se on Suomessa virallinen pyhäpäivä ja liputuspäivä.`,
+      q: `Milloin on juhannus ${page.year}?`,
+      a: `Juhannusaatto on ${page.weekdayEssive} ${fmtFullFi(page.date)} ja juhannuspäivä lauantaina ${fmtFullFi(planning.jpDate)}, viikolla ${page.week}. Juhannuspäivä on virallinen pyhäpäivä ja liputuspäivä.`,
     },
   ];
+}
+
+// ---------------------------------------------------------------------------
+// The four pages that answer a head query ("loppiainen 2027", "pääsiäinen
+// 2027", "helatorstai 2027", "juhannus 2027"). One target URL per query, as
+// set in docs/seo-2027-growth-plan.md: /juhannuspaiva answers only for its own
+// day and points to /juhannusaatto for the whole celebration.
+// ---------------------------------------------------------------------------
+
+// Holiday background reviewed 2026-12-28 against this page.
+export const ALMANAC_SOURCE = "https://almanakka.helsinki.fi/fi/liputus-ja-juhlapaivat/";
+
+const ENTITY = {
+  loppiainen: { name: "Loppiainen", wikipedia: "Loppiainen", wikidata: "Q132001" },
+  paasiaispaiva: { name: "Pääsiäinen", wikipedia: "P%C3%A4%C3%A4si%C3%A4inen", wikidata: "Q21196" },
+  helatorstai: { name: "Helatorstai", wikipedia: "Helatorstai", wikidata: "Q51638" },
+  juhannusaatto: { name: "Juhannus", wikipedia: "Juhannus", wikidata: "Q154502" },
+};
+
+export const isHeadHoliday = (page) => Boolean(page && ENTITY[page.slug]);
+
+// schema.org `about`: this year's day, plus the holiday itself identified by
+// its public entity records. No Event node, see namedHolidayNodes().
+export function holidayAbout(page) {
+  const dated = { "@type": "Thing", name: `${page.heading} ${page.year}` };
+  const entity = ENTITY[page.slug];
+  if (!entity) return dated;
+  return [
+    dated,
+    {
+      "@type": "Thing",
+      name: entity.name,
+      description: page.rule,
+      sameAs: [
+        `https://fi.wikipedia.org/wiki/${entity.wikipedia}`,
+        `https://www.wikidata.org/wiki/${entity.wikidata}`,
+      ],
+    },
+  ];
+}
+
+const RELATED = {
+  loppiainen: (y) => [[`/pyhat-${y}/paasiaispaiva`, `pääsiäinen ${y}`]],
+  paasiaispaiva: (y) => [
+    [`/laskiainen-${y}`, `laskiainen ${y}`],
+    [`/pyhat-${y}/helatorstai`, `helatorstai ${y}`],
+    [`/pyhat-${y}/helluntaipaiva`, `helluntai ${y}`],
+    [`/pyhat-${y}/loppiainen`, `loppiainen ${y}`],
+  ],
+  helatorstai: (y) => [
+    [`/pyhat-${y}/paasiaispaiva`, `pääsiäinen ${y}`],
+    [`/pyhat-${y}/helluntaipaiva`, `helluntai ${y}`],
+    [`/pyhat-${y}/juhannusaatto`, `juhannus ${y}`],
+  ],
+  juhannusaatto: (y) => [
+    [`/pyhat-${y}/juhannuspaiva`, `juhannuspäivä ${y}`],
+    [`/pyhat-${y}/helatorstai`, `helatorstai ${y}`],
+  ],
+  juhannuspaiva: (y) => [[`/pyhat-${y}/juhannusaatto`, `juhannus ${y}`]],
+};
+
+// Neighbouring holidays: the visible "Katso myös" links and the schema
+// `mentions` both read this list.
+export function relatedHolidays(page) {
+  return (RELATED[page.slug]?.(page.year) ?? []).map(([path, label]) => ({ path, label }));
+}
+
+const plusDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+
+const COUNTDOWN = {
+  loppiainen: { nameCap: "Loppiainen", illative: "loppiaiseen" },
+  paasiaispaiva: { nameCap: "Pääsiäispäivä", illative: "pääsiäispäivään" },
+  helatorstai: { nameCap: "Helatorstai", illative: "helatorstaihin" },
+  juhannusaatto: { nameCap: "Juhannusaatto", illative: "juhannusaattoon" },
+};
+
+export function holidayCountdown(page) {
+  const names = COUNTDOWN[page.slug];
+  return names ? { ...names, target: page.date } : null;
+}
+
+// Free stretches around the holiday as [first, last] day offsets, each ending
+// on a Sunday or on the holiday itself and starting on a Saturday or on it.
+const LEAVE_SPANS = {
+  paasiaispaiva: [[-2, 1], [-8, 1], [-2, 7], [-8, 7]],
+  helatorstai: [[0, 3], [-5, 3]],
+  juhannusaatto: [[0, 2], [-6, 2], [0, 9]],
+};
+
+export function leaveOptions(page) {
+  return (LEAVE_SPANS[page.slug] ?? []).map(([from, to]) => {
+    const start = plusDays(page.date, from);
+    const end = plusDays(page.date, to);
+    const { counted, days } = summarizeDayRange("FINLAND_PLANNER", start, end);
+    return { start, end, days, leave: counted };
+  });
+}
+
+// Palmusunnuntai to toinen pääsiäispäivä. Only the three official holidays are
+// arkipyhiä; kiirastorstai is an ordinary working day.
+export function easterDays(year) {
+  const [friday, sunday, monday] = easterHolidays(year);
+  const row = (name, date, dayOff, path = null) => ({
+    name, date, dayOff, path, weekday: WD[date.getDay()], week: isoWeek(date), weekYear: isoYear(date),
+  });
+  return [
+    row("Palmusunnuntai", plusDays(sunday.date, -7), "Sunnuntai"),
+    row("Kiirastorstai", plusDays(sunday.date, -3), "Ei, tavallinen työpäivä"),
+    row("Pitkäperjantai", friday.date, "Kyllä, arkipyhä", friday.path),
+    row("Lankalauantai", plusDays(sunday.date, -1), "Lauantai, ei virallinen pyhäpäivä"),
+    row("Pääsiäispäivä", sunday.date, "Kyllä, pyhäpäivä", sunday.path),
+    row("Toinen pääsiäispäivä", monday.date, "Kyllä, arkipyhä", monday.path),
+  ];
+}
+
+export function upcomingYears(page, count = 5) {
+  return Array.from({ length: count }, (_, i) => page.year + i)
+    .filter((year) => year <= PRERENDER_MAX_YEAR)
+    .map((year) => ({
+      ...holidayPageFor(year, page.slug),
+      goodFriday: holidayPageFor(year, "pitkaperjantai").date,
+    }));
+}
+
+// Where this year's juhannusaatto falls inside its 19.-25. kesäkuuta window.
+export function juhannusTiming(page) {
+  const day = page.date.getDate();
+  if (day === 25) return `Vuonna ${page.year} juhannus on niin myöhään kuin se voi olla.`;
+  if (day === 19) return `Vuonna ${page.year} juhannus on niin aikaisin kuin se voi olla.`;
+  return "";
+}
+
+function nextYearFaq(page) {
+  if (!isHeadHoliday(page) || page.year + 1 > PRERENDER_MAX_YEAR) return [];
+  const next = holidayPageFor(page.year + 1, page.slug);
+  const q = `Milloin on ${page.heading.toLowerCase()} ${next.year}?`;
+  if (page.slug === "paasiaispaiva") {
+    const easter = easterHolidays(next.year);
+    return [{ q, a: `Pääsiäisen pyhät ${next.year} ovat ${easterDatesText(easter)}, ${easterWeeksText(easter)}.` }];
+  }
+  if (page.slug === "juhannusaatto") {
+    return [{
+      q,
+      a: `Juhannusaatto on perjantaina ${fmtFullFi(next.date)} ja juhannuspäivä lauantaina ${fmtFullFi(plusDays(next.date, 1))}, viikolla ${next.week}.`,
+    }];
+  }
+  return [{ q, a: `${next.displayName} on ${next.weekdayEssive} ${fmtFullFi(next.date)}, viikolla ${next.week}.` }];
 }

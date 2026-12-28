@@ -427,15 +427,16 @@ export function epiphanyData(year) {
 export function epiphanyMeta(year) {
   const data = epiphanyData(year);
   const y = data.year;
-  const shortDate = `${data.weekday.slice(0, 2).toLowerCase()} 6.1.`;
-  const title = `Loppiainen ${y}: ${shortDate}, viikko ja vapaapäivät | Viikko Nro`;
+  // The date query belongs to /pyhat-{y}/loppiainen; this page answers the day
+  // off and opening hours, so the two titles do not compete.
+  const title = `Loppiainen ${y}: vapaapäivä ja aukioloajat | Viikko Nro`;
 
   const description = data.isWeekend
     ? `Loppiainen ${y} on ${data.weekday.toLowerCase()} 6.1.${y} (viikko ${data.week}). Katso miksi loppiaista vietetään, vapaat ja kauppojen aukioloajat.`
     : `Loppiainen ${y} on ${data.weekday.toLowerCase()} 6.1.${y} (viikko ${data.week}). Onko loppiainen vapaapäivä, miten sijoittaa lomat ja miten kaupat ovat auki? Katso tiedot.`;
 
   return {
-    title: title.length <= 60 ? title : `Loppiainen ${y}: 6.1., viikko ${data.week} | Viikko Nro`,
+    title,
     description,
   };
 }

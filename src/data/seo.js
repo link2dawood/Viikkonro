@@ -1785,7 +1785,7 @@ export function breadcrumbTrail(url) {
     return [
       home,
       { name: `Pyhäpäivät ${m[1]}`, path: `/pyhapaivat-${m[1]}` },
-      { name: page.displayName, path: url },
+      { name: page.heading, path: url },
     ];
   }
   if ((m = url.match(/^\/tyopaivat-(\d+)$/))) {

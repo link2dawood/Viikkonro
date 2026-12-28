@@ -32,8 +32,14 @@ export const EVENT_REVIEWS = Object.freeze({
   "/uusi-vuosi-2027": "2026-11-21",
   // 2026-12-24: bridge-day counts corrected (1.1.2027 is a Friday) and the
   // same facts added to the holiday page, which gained its own review row.
-  "/loppiainen-2027": "2026-12-24",
-  "/pyhat-2027/loppiainen": "2026-12-24",
+  // 2026-12-28: the head-query pages below gained leave tables, coming years
+  // and links; facts rechecked against the University Almanac Office.
+  "/loppiainen-2027": "2026-12-28",
+  "/pyhat-2027/loppiainen": "2026-12-28",
+  "/pyhat-2027/paasiaispaiva": "2026-12-28",
+  "/pyhat-2027/helatorstai": "2026-12-28",
+  "/pyhat-2027/juhannusaatto": "2026-12-28",
+  "/pyhat-2027/juhannuspaiva": "2026-12-28",
 });
 
 // The review date for a path, or null when that page has no recorded review.

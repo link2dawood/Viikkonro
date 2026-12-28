@@ -113,3 +113,14 @@ The Viikkonro status applies once its pull request is merged.
 | Weeknr.date | nl | AD_HEIGHT_PHONE_20261227 | not_applicable | No change needed: AdSlot renders nothing in production, so there is no slot to reserve. |
 | NumeroSemanas | es | AD_HEIGHT_PHONE_20261227 | not_checked | Not checked: the reserved ad slots were changed for viikkonro.fi only, as the owner asked. |
 | Viikkonro | fi | AD_HEIGHT_PHONE_20261227 | complete | Starting status pending. Phone ad slots reserve 390 px instead of 280 px, and up to 430 px on wider phones, because the tallest units measured as high as the screen is wide. Release gate passed. Ads that Google Auto ads inserts are not covered: they still move the first screen of the home page and /kalenteri-2027. |
+
+## 2026-12-28: holiday keywords for 2027
+
+Task HOLIDAY_KEYWORDS_20261228. The owner named four Finnish keywords, so the
+task is limited to Viikkonro. The other two sites were checked, not changed.
+
+| Site | Language | Starting status | Final status | Files checked or changed | Validation / remaining work |
+| --- | --- | --- | --- | --- | --- |
+| Weeknr.date | nl | not_applicable | not_applicable | Checked live: `/feestdagen-2027` and the sitemap's holiday URLs. No files changed. | The keywords are Finnish. Similar content work on the Dutch holiday pages would be a separate task. |
+| NumeroSemanas | es | not_applicable | not_applicable | Checked live: `/festivos/2027/reyes`, `/festivos/2027/viernes-santo`. No files changed. | The keywords are Finnish. Similar content work on the Spanish holiday pages would be a separate task. |
+| Viikkonro | fi | pending | complete | `src/data/holidayPages.js`, `src/data/upcomingEvents.js`, `src/data/seasonalPages.js`, `src/data/seo.js`, `src/data/eventTemplate.js`, `src/data/pageJsonLd.js`, `prerender.js`, `src/pages/NamedHoliday.jsx`, `src/pages/EpiphanyHoliday.jsx`, `src/components/HolidayKeywordSections.jsx`, their tests, `docs/event-page-template.md`, `README.md`, `config.env` | One target URL per query, more content, entity schema and internal links. Release gate passed (1482 unit tests, 53 artifact checks, crawl OK). |

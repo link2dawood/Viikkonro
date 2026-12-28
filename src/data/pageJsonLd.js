@@ -139,8 +139,10 @@ import { holidaysInYear } from "./holidays.js";
 import {
   holidayPageFor,
   holidayPageMeta,
+  holidayAbout,
   holidayFaqs,
   holidayWeekLinks,
+  relatedHolidays,
   holidayLinkPath,
   HOLIDAY_DEFINITIONS,
 } from "./holidayPages.js";
@@ -2728,13 +2730,16 @@ export function namedHolidayNodes(year, slug) {
       datePublished: "2026-08-03",
       dateModified: page.updated ?? CONTENT_UPDATED,
       author: { "@id": `${SITE_URL}/#organization` },
-      about: { "@type": "Thing", name: `${page.displayName} ${page.year}` },
+      about: holidayAbout(page),
       mentions: [
         { "@id": `${canonicalFor(links.week.path)}#webpage` },
         ...(isIndexable(links.month.path)
           ? [{ "@id": `${canonicalFor(links.month.path)}#webpage` }]
           : []),
         { "@id": `${canonicalFor(links.year.path)}#webpage` },
+        ...relatedHolidays(page)
+          .filter((item) => isIndexable(item.path))
+          .map((item) => ({ "@id": `${canonicalFor(item.path)}#webpage` })),
       ],
       speakable: {
         "@type": "SpeakableSpecification",

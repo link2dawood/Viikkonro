@@ -38,7 +38,7 @@ const EpiphanyHoliday = ({ year: pYear } = {}) => {
         <Link to={`/vuosi-${year}`}>Viikot {year}</Link> / Loppiainen {year}
       </div>
 
-      <h1>Loppiainen {year}</h1>
+      <h1>Loppiainen {year}: vapaapäivä ja aukioloajat</h1>
 
       <EventTemplate
         path={path}
@@ -105,6 +105,11 @@ const EpiphanyHoliday = ({ year: pYear } = {}) => {
           </p>
         )}
 
+        <p>
+          Päivämäärä, viikko ja tulevien vuosien ajankohdat ovat sivulla{" "}
+          <Link to={`/pyhat-${year}/loppiainen`}>loppiainen {year}</Link>.
+        </p>
+
         <h2>Lomapäivien optimointi ja siltapäivät</h2>
         <p>
           Loppiaisen sijoittuminen viikonpäiville vaikuttaa siihen, miten vuosilomapäiviä kannattaa käyttää:
@@ -167,7 +172,8 @@ const EpiphanyHoliday = ({ year: pYear } = {}) => {
       </section>
 
       <p className="hub-links">
-        Katso myös <Link to={`/uusi-vuosi-${year}`}>uusi vuosi {year}</Link>,{" "}
+        Katso myös <Link to={`/pyhat-${year}/loppiainen`}>loppiainen {year}</Link>,{" "}
+        <Link to={`/uusi-vuosi-${year}`}>uusi vuosi {year}</Link>,{" "}
         <Link to={`/joulu-${year - 1 >= YEAR_MIN ? year - 1 : year}`}>
           joulu {year - 1 >= YEAR_MIN ? year - 1 : year}
         </Link>,{" "}

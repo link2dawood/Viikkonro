@@ -102,7 +102,7 @@ it before the searches start.
 | Uusivuosi and loppiainen | 1.1. and 6.1.2027 | `/uusi-vuosi-2027`, `/loppiainen-2027` | 8.12. | Done 21.11.2026. |
 | Talvilomat | weeks 8 to 10, 2027 | `/koululomat-2027` | 5.1.2027 | Open. See the decision below. |
 | Laskiainen | 7.2.2027 | `/laskiainen-2027` | 15.1.2027 | Open. Page exists and already carries the template. |
-| Pääsiäinen and kesäaika | 28.3.2027 | `/pyhat-2027/paasiaispaiva`, `/kesaaika-2027` | 28.2.2027 | Open. Both fall on 28.3.2027, so cross-link the two pages. |
+| Pääsiäinen and kesäaika | 28.3.2027 | `/pyhat-2027/paasiaispaiva`, `/kesaaika-2027` | 28.2.2027 | Pääsiäinen done 28.12.2026 and links to kesäaika, which falls on the same day. |
 
 ### Decision: talvilomat 2027 has no URL of its own
 

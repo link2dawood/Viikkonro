@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  easterDays,
   HOLIDAY_DEFINITIONS,
+  holidayAbout,
   holidayFaqs,
   holidayLinkPath,
   holidayPageFor,
   holidayPageMeta,
+  juhannusTiming,
+  leaveOptions,
+  upcomingYears,
   vappuPlanning,
 } from "./holidayPages.js";
 import {
@@ -123,7 +128,7 @@ describe("named holiday pages", () => {
     }
     expect(vappuPlanning(null)).toBeNull();
     expect(vappuPlanning(holidayPageFor(2027, "loppiainen"))).toBeNull();
-    expect(holidayPageFor(2027, "loppiainen").updated).toBe("2026-12-24");
+    expect(holidayPageFor(2027, "loppiainen").updated).toBe("2026-12-28");
   });
 
   describe("holidayLinkPath (week-page → holiday internal links)", () => {
@@ -175,6 +180,49 @@ describe("named holiday pages", () => {
   });
 });
 
+describe("head-query pages", () => {
+  const span = (slug, year = 2027) =>
+    leaveOptions(holidayPageFor(year, slug)).map((o) => [o.leave, o.days]);
+
+  it("counts leave days and the free stretch from the calendar", () => {
+    expect(span("paasiaispaiva")).toEqual([[0, 4], [4, 10], [4, 10], [8, 16]]);
+    expect(span("helatorstai")).toEqual([[1, 4], [4, 9]]);
+    expect(span("juhannusaatto")).toEqual([[0, 3], [4, 9], [5, 10]]);
+    expect(span("vappu")).toEqual([]);
+  });
+
+  it("dates the Easter week", () => {
+    expect(easterDays(2027).map((d) => `${d.name} ${d.date.getDate()}.${d.date.getMonth() + 1}. ${d.week}`)).toEqual([
+      "Palmusunnuntai 21.3. 11",
+      "Kiirastorstai 25.3. 12",
+      "Pitkäperjantai 26.3. 12",
+      "Lankalauantai 27.3. 12",
+      "Pääsiäispäivä 28.3. 12",
+      "Toinen pääsiäispäivä 29.3. 13",
+    ]);
+  });
+
+  it("gives each juhannus page its own query", () => {
+    expect(holidayPageMeta(2027, "juhannusaatto").title).toMatch(/^Juhannus 2027:/);
+    expect(holidayPageMeta(2027, "juhannuspaiva").title).toMatch(/^Juhannuspäivä 2027:/);
+    expect(juhannusTiming(holidayPageFor(2027, "juhannusaatto"))).toContain("myöhään");
+    expect(juhannusTiming(holidayPageFor(2026, "juhannusaatto"))).toContain("aikaisin");
+    expect(juhannusTiming(holidayPageFor(2028, "juhannusaatto"))).toBe("");
+  });
+
+  it("keeps every link and row inside the published years", () => {
+    const last = holidayPageFor(PRERENDER_MAX_YEAR, "paasiaispaiva");
+    expect(upcomingYears(last)).toHaveLength(1);
+    expect(holidayFaqs(last).some((f) => f.q.includes(String(PRERENDER_MAX_YEAR + 1)))).toBe(false);
+  });
+
+  it("identifies the holiday entity in schema", () => {
+    const about = holidayAbout(holidayPageFor(2027, "helatorstai"));
+    expect(about[0].name).toBe("Helatorstai 2027");
+    expect(about[1].sameAs).toContain("https://www.wikidata.org/wiki/Q51638");
+  });
+});
+
 describe("loppiainen bridge days", () => {
   it("leads the 2027 page with the six-day break in title, description and FAQ", () => {
     const meta = holidayPageMeta(2027, "loppiainen");
@@ -186,6 +234,6 @@ describe("loppiainen bridge days", () => {
 
   it("makes no six-day claim when loppiainen is not a Wednesday", () => {
     expect(holidayPageMeta(2028, "loppiainen").title).not.toContain("päivän vapaa");
-    expect(holidayFaqs(holidayPageFor(2028, "loppiainen"))).toHaveLength(5);
+    expect(holidayFaqs(holidayPageFor(2028, "loppiainen"))).toHaveLength(6);
   });
 });
