@@ -54,7 +54,7 @@ describe("keyword-targeted metadata", () => {
     expect(meta.title).toBe("Pääsiäinen 2027: 26.-29.3., viikot 12-13 | Viikko Nro");
     expect(meta.description).toContain("pitkäperjantai 26.3., pääsiäispäivä 28.3. ja toinen pääsiäispäivä 29.3.2027");
     const faq = holidayFaqs(holidayPageFor(2027, "paasiaispaiva"));
-    expect(faq.at(-1).q).toBe("Milloin pääsiäinen 2027 on?");
+    expect(faq.map((f) => f.q)).toContain("Milloin pääsiäinen 2027 on?");
     expect(holidayFaqs(holidayPageFor(2027, "vappu"))).toHaveLength(7);
   });
 
@@ -64,14 +64,14 @@ describe("keyword-targeted metadata", () => {
     expect(helatorstai.description).toBe(
       "Helatorstai on torstaina 6.5.2027 (viikko 18). Se on arkipyhä ja yleinen vapaapäivä. Ota perjantai 7.5. vapaaksi, niin saat neljän päivän loman.",
     );
-    expect(holidayFaqs(holidayPageFor(2027, "helatorstai"))).toHaveLength(7);
+    expect(holidayFaqs(holidayPageFor(2027, "helatorstai"))).toHaveLength(8);
 
     const juhannus = holidayPageMeta(2027, "juhannusaatto");
     expect(juhannus.title).toBe("Juhannus 2027: juhannusaatto 25.6., viikko 25 | Viikko Nro");
     expect(juhannus.description).toBe(
       "Juhannusaatto on perjantaina 25.6.2027 ja juhannuspäivä lauantaina 26.6.2027 (viikko 25). Katso onko aatto vapaapäivä ja milloin liputetaan.",
     );
-    expect(holidayFaqs(holidayPageFor(2027, "juhannusaatto"))).toHaveLength(8);
+    expect(holidayFaqs(holidayPageFor(2027, "juhannusaatto"))).toHaveLength(9);
   });
 
   it("keeps new copy free of en dashes", () => {

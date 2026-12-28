@@ -83,7 +83,7 @@ describe("Wave 3: Major 2027 holiday pages", () => {
       <NamedHoliday />,
     );
 
-    expect(html).toContain("<h1>Pääsiäispäivä 2027</h1>");
+    expect(html).toContain("<h1>Pääsiäinen 2027</h1>");
     expect(html).toContain("Pääsiäinen 2027: kaikki pääsiäisen pyhät");
     expect(html).toContain("Pitkäperjantai");
     expect(html).toContain("Toinen pääsiäispäivä");
@@ -135,7 +135,7 @@ describe("Wave 3: Major 2027 holiday pages", () => {
       <NamedHoliday />,
     );
 
-    expect(html).toContain("<h1>Juhannusaatto 2027</h1>");
+    expect(html).toContain("<h1>Juhannus 2027</h1>");
     expect(html).toContain("Onko juhannusaatto vapaapäivä?");
     expect(html).toContain("/pyhat-2027/juhannuspaiva");
     expect(html).toContain("Juhannuksen liputus");

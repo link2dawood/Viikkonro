@@ -20,7 +20,7 @@ describe("upcomingEvents", () => {
       "/pyhat-2026/joulupaiva",
       "/pyhat-2026/tapaninpaiva",
       "/uusi-vuosi-2027",
-      "/loppiainen-2027",
+      "/pyhat-2027/loppiainen",
       "/laskiainen-2027",
     ]);
     expect(events[0]).toMatchObject({ name: "1. adventti", weekday: "Sunnuntai", week: 48 });
@@ -63,8 +63,9 @@ describe("upcomingEventPages", () => {
   it("crosses the year boundary instead of running empty", () => {
     const list = paths("2026-12-28");
     expect(list.length).toBe(5);
-    expect(list).toContain("/loppiainen-2027");
-    expect(list.every((p) => /-20\d\d$/.test(p))).toBe(true);
+    expect(list).toContain("/pyhat-2027/loppiainen");
+    expect(list).toContain("/pyhat-2027/paasiaispaiva");
+    expect(list.every((p) => /-20\d\d(\/[a-z-]+)?$/.test(p))).toBe(true);
   });
 
   it("returns no duplicate paths and honours the count", () => {

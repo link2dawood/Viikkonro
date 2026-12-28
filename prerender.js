@@ -106,11 +106,13 @@ import {
 import { holidaysInYear, HOLIDAY_LEGAL_BASIS } from "./src/data/holidays.js";
 import { FLAG_DAYS_UPDATED, flagDayFaqs, flagDaysInYear } from "./src/data/flagDayPages.js";
 import {
+  holidayAbout,
   holidayFaqs,
   holidayLinkPath,
   holidayPageFor,
   holidayPageMeta,
   holidayWeekLinks,
+  relatedHolidays,
   HOLIDAY_DEFINITIONS,
 } from "./src/data/holidayPages.js";
 import {
@@ -3522,7 +3524,7 @@ function namedHolidayNodes(year, slug) {
         datePublished: "2026-08-03",
         dateModified: page.updated ?? CONTENT_UPDATED,
         author: { "@id": `${SITE_URL}/#organization` },
-        about: { "@type": "Thing", name: `${page.displayName} ${page.year}` },
+        about: holidayAbout(page),
         // Holiday -> Week/Month/Year: mirrors NamedHoliday.jsx's visible
         // links.week/links.month/links.year (Quick Facts panel + "Katso
         // myös") exactly — links.year was visibly linked but missing here
@@ -3533,6 +3535,9 @@ function namedHolidayNodes(year, slug) {
             ? [{ "@id": `${canonicalFor(links.month.path)}#webpage` }]
             : []),
           { "@id": `${canonicalFor(links.year.path)}#webpage` },
+          ...relatedHolidays(page)
+            .filter((item) => isIndexable(item.path))
+            .map((item) => ({ "@id": `${canonicalFor(item.path)}#webpage` })),
         ],
         speakable: {
           "@type": "SpeakableSpecification",

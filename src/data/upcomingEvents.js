@@ -22,13 +22,12 @@
 // so neither list can drift from the page it links to.
 import { addDays, atMidnight } from "./dateCalculator.js";
 import { holidaysInYear } from "./holidays.js";
-import { holidayLinkPath } from "./holidayPages.js";
+import { holidayLinkPath, holidayPageFor } from "./holidayPages.js";
 import { OBSERVANCES, observancePage } from "./observanceDays.js";
 import { CONFIDENCE, pageConfidenceTier } from "./schoolHolidayPages.js";
 import {
   christmasBreakData,
   christmasData,
-  epiphanyData,
   itsenaisyyspaivaData,
   newYearData,
 } from "./seasonalPages.js";
@@ -38,7 +37,6 @@ import { helsinkiDayKey, isoWeek, WD } from "../components/dateUtils.js";
 // Holidays that have their own, richer page than /pyhat-{year}/{slug}.
 const DEDICATED_PAGE = {
   "Uudenvuodenpäivä": (y) => `/uusi-vuosi-${y}`,
-  Loppiainen: (y) => `/loppiainen-${y}`,
   Itsenäisyyspäivä: (y) => `/itsenaisyyspaiva-${y}`,
   Jouluaatto: (y) => `/joulu-${y}`,
 };
@@ -127,14 +125,18 @@ function seasonalCandidates(y) {
     year: y,
   });
 
-  const epiphany = epiphanyData(y);
-  out.push({
-    path: `/loppiainen-${y}`,
-    name: `Loppiainen ${y}`,
-    desc: "Päivämäärä, viikko ja vapaapäivä",
-    date: epiphany.date,
-    year: y,
-  });
+  // Head queries answered by the /pyhat-{y}/{slug} page. Loppiainen points here
+  // rather than to /loppiainen-{y} because this is the URL Google ranks for the
+  // query; that page is linked from it.
+  for (const [slug, desc] of [
+    ["loppiainen", "Päivämäärä, viikko ja vapaapäivä"],
+    ["paasiaispaiva", "Pyhät, viikot ja vapaapäivät"],
+    ["helatorstai", "Päivämäärä, viikko ja siltapäivä"],
+    ["juhannusaatto", "Juhannusaatto, juhannuspäivä ja viikko"],
+  ]) {
+    const page = holidayPageFor(y, slug);
+    out.push({ path: page.path, name: `${page.heading} ${y}`, desc, date: page.date, year: y });
+  }
 
   for (const observance of OBSERVANCES) {
     const page = observancePage(observance.slug, y);

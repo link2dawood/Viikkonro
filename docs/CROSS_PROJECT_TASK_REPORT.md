@@ -113,3 +113,13 @@ The Viikkonro status applies once its pull request is merged.
 | Weeknr.date | nl | AD_HEIGHT_PHONE_20261227 | not_applicable | No change needed: AdSlot renders nothing in production, so there is no slot to reserve. |
 | NumeroSemanas | es | AD_HEIGHT_PHONE_20261227 | not_checked | Not checked: the reserved ad slots were changed for viikkonro.fi only, as the owner asked. |
 | Viikkonro | fi | AD_HEIGHT_PHONE_20261227 | complete | Starting status pending. Phone ad slots reserve 390 px instead of 280 px, and up to 430 px on wider phones, because the tallest units measured as high as the screen is wide. Release gate passed. Ads that Google Auto ads inserts are not covered: they still move the first screen of the home page and /kalenteri-2027. |
+
+## 2026-12-28: holiday keywords for 2027
+
+The owner named four Finnish keywords, so this task covers Viikkonro only.
+
+| Site | Language | Task | Status | Validation / outcome |
+| --- | --- | --- | --- | --- |
+| Weeknr.date | nl | HOLIDAY_KEYWORDS_20261228 | pending | Outside this task: the owner named Finnish keywords. The equivalent Dutch holiday pages exist but have not had the same content work. |
+| NumeroSemanas | es | HOLIDAY_KEYWORDS_20261228 | pending | Outside this task: the owner named Finnish keywords. The equivalent Spanish holiday pages exist but have not had the same content work. |
+| Viikkonro | fi | HOLIDAY_KEYWORDS_20261228 | complete | Starting status pending: thin pages, juhannus split over three URLs, and home page links for loppiainen pointing at the page Google does not rank. One target URL per query under /pyhat-{year}/, with leave tables, Easter week, coming years, countdown, more FAQs, entity schema and links between the holidays. /loppiainen-{year} and /juhannuspaiva now target their own queries. Facts from the University of Helsinki Almanac Office. Release gate passed (1482 unit tests, artifact checks, crawl OK). |

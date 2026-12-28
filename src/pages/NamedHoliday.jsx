@@ -1,10 +1,19 @@
+import { Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 import SEO from "../components/SEO";
 import QuickFacts from "../components/QuickFacts";
 import AdSlot from "../components/AdSlot";
 import {
+  EasterDaysTable,
+  HelatorstaiHistory,
+  HolidayCountdown,
+  LeaveOptionsTable,
+  UpcomingYearsTable,
+} from "../components/HolidayKeywordSections";
+import {
   PRERENDER_MAX_YEAR,
   PRERENDER_MIN_YEAR,
+  fmtDayRangeFi,
   fmtFullFi,
   dateFromDayKey,
 } from "../components/dateUtils";
@@ -17,7 +26,9 @@ import {
   holidayPageMeta,
   holidayWeekLinks,
   juhannusPlanning,
+  juhannusTiming,
   loppiainenBridge,
+  relatedHolidays,
   seasonalLandingFor,
   vappuPlanning,
 } from "../data/holidayPages";
@@ -26,6 +37,8 @@ import { canonicalFor, CONTENT_UPDATED_FI } from "../data/seo";
 import { CONFIDENCE, pageConfidenceTier } from "../data/schoolHolidayPages";
 import UpcomingCalendarPromo from "../components/UpcomingCalendarPromo";
 import NotFound from "./NotFound";
+
+const fmtDayMonthFi = (date) => `${date.getDate()}.${date.getMonth() + 1}.`;
 
 const NamedHoliday = () => {
   const { holidayYear, holidaySlug } = useParams();
@@ -51,6 +64,7 @@ const NamedHoliday = () => {
   const helatorstai = helatorstaiPlanning(page);
   const juhannus = juhannusPlanning(page);
   const bridge = loppiainenBridge(page);
+  const isEaster = page.slug === "paasiaispaiva";
 
   return (
     <section className="app">
@@ -58,21 +72,38 @@ const NamedHoliday = () => {
       <div className="breadcrumb">
         <Link to="/">Etusivu</Link> /{" "}
         <Link to={`/pyhapaivat-${page.year}`}>Pyhäpäivät {page.year}</Link> /{" "}
-        {page.displayName}
+        {page.heading}
       </div>
 
-      <h1>{page.displayName} {page.year}</h1>
+      <h1>{page.heading} {page.year}</h1>
 
       <div className="prose">
         <p className="lead answer-sentence">
           <strong>
-            {page.displayName} {page.year} on {page.weekdayEssive}{" "}
-            {fmtFullFi(page.date)} ja kuuluu viikkoon {page.week}.
+            {isEaster ? (
+              <>
+                Pääsiäinen {page.year} on {fmtDayRangeFi(easter[0].date, easter[2].date)}
+                {page.year}: pitkäperjantai {fmtDayMonthFi(easter[0].date)}, pääsiäispäivä
+                sunnuntaina {fmtDayMonthFi(page.date)} ja toinen pääsiäispäivä{" "}
+                {fmtDayMonthFi(easter[2].date)}
+              </>
+            ) : juhannus ? (
+              <>
+                Juhannus {page.year} on viikolla {page.week}: juhannusaatto on perjantaina{" "}
+                {fmtFullFi(page.date)} ja juhannuspäivä lauantaina {fmtFullFi(juhannus.jpDate)}.
+              </>
+            ) : (
+              <>
+                {page.displayName} {page.year} on {page.weekdayEssive}{" "}
+                {fmtFullFi(page.date)} ja kuuluu viikkoon {page.week}.
+              </>
+            )}
           </strong>
         </p>
+        <HolidayCountdown page={page} />
 
         <QuickFacts
-          title={`${page.displayName} ${page.year} lyhyesti`}
+          title={`${page.heading} ${page.year} lyhyesti`}
           facts={[
             { label: "Pyhäpäivä", value: page.displayName },
             { label: "Päivämäärä", value: fmtFullFi(page.date) },
@@ -83,7 +114,7 @@ const NamedHoliday = () => {
             },
             {
               label: "Kuukausi",
-              value: <Link to={links.month.path}>{links.month.label}</Link>,
+              value: <Link to={links.month.path}>{links.month.name}</Link>,
             },
             { label: "Asema", value: status },
             { label: "Tyyppi", value: page.kind },
@@ -94,7 +125,7 @@ const NamedHoliday = () => {
 
         <AdSlot placement="holiday-after-facts" />
 
-        <h2>Milloin {page.displayName.toLowerCase()} on vuonna {page.year}?</h2>
+        <h2>Milloin {page.heading.toLowerCase()} on vuonna {page.year}?</h2>
         <p>
           {page.displayName} on {page.weekdayEssive} {fmtFullFi(page.date)}.
           {" "}{page.rule} Vuonna {page.year} päivä on {page.kind}.
@@ -103,7 +134,8 @@ const NamedHoliday = () => {
         {easter && (
           <>
             <h2>Pääsiäinen {page.year}: kaikki pääsiäisen pyhät</h2>
-            <ul>
+            {isEaster && <EasterDaysTable page={page} />}
+            {!isEaster && <ul>
               {easter.map((item) => (
                 <li key={item.slug}>
                   {item.slug === page.slug ? (
@@ -115,7 +147,7 @@ const NamedHoliday = () => {
                   <Link to={`/viikko-${item.week}-${item.weekYear}`}>viikko {item.week}</Link>
                 </li>
               ))}
-            </ul>
+            </ul>}
             {page.slug === "paasiaispaiva" && page.year === 2027 && (
               <div className="panel">
                 <div className="now-label">Kesäaika ja pääsiäinen 2027</div>
@@ -125,6 +157,16 @@ const NamedHoliday = () => {
                   <Link to={`/kesaaika-${page.year}`}>kesäaika {page.year}</Link> -sivulta.
                 </p>
               </div>
+            )}
+            {isEaster && (
+              <>
+                <h2>Montako vapaapäivää pääsiäisestä {page.year} saa?</h2>
+                <p>
+                  Pitkäperjantaista toiseen pääsiäispäivään on neljä vapaapäivää peräkkäin ilman
+                  yhtään lomapäivää. Lomapäivillä vapaata voi jatkaa kumpaankin suuntaan:
+                </p>
+                <LeaveOptionsTable page={page} />
+              </>
             )}
           </>
         )}
@@ -173,8 +215,24 @@ const NamedHoliday = () => {
 
         <AdSlot placement="holiday-tail" />
 
-        <h2>Miten {page.displayName.toLowerCase()} päivämäärä määräytyy?</h2>
+        <h2>Miten {page.genitive.toLowerCase()} päivämäärä määräytyy?</h2>
         <p>{page.rule}</p>
+        {isEaster && (
+          <p>
+            Pääsiäispäivä voi osua 22. maaliskuuta ja 25. huhtikuuta välille. Samasta päivästä
+            lasketaan myös <Link to={`/laskiainen-${page.year}`}>laskiainen</Link>,{" "}
+            <Link to={`/pyhat-${page.year}/helatorstai`}>helatorstai</Link> ja{" "}
+            <Link to={`/pyhat-${page.year}/helluntaipaiva`}>helluntai</Link>.
+          </p>
+        )}
+        {page.slug === "juhannuspaiva" && (
+          <p>
+            Juhannuspäivää edeltävä perjantai on juhannusaatto. Koko juhlan päivämäärät, vapaat ja
+            liputusajat ovat sivulla{" "}
+            <Link to={`/pyhat-${page.year}/juhannusaatto`}>juhannus {page.year}</Link>.
+          </p>
+        )}
+        {(isEaster || page.slug === "loppiainen") && <UpcomingYearsTable page={page} />}
 
         {legalBasis && (
           <p>
@@ -241,8 +299,8 @@ const NamedHoliday = () => {
               Helatorstai osuu aina torstaille ({fmtFullFi(page.date)}). Perjantai{" "}
               {fmtFullFi(helatorstai.bridgeDate)} on normaali arkipäivä, mutta ottamalla
               sen vapaaksi saat neljän päivän yhtenäisen loman torstaista sunnuntaihin.
-              Voit suunnitella vapaat <Link to="/vuosilomalaskuri">vuosilomalaskurilla</Link>.
             </p>
+            <LeaveOptionsTable page={page} />
 
             <h2>Miksi helatorstai on eri päivänä joka vuosi?</h2>
             <p>
@@ -251,6 +309,7 @@ const NamedHoliday = () => {
               helatorstain päivämäärä vaihtelee vuosittain. Helatorstain jälkeen kymmenen päivää
               myöhemmin vietetään <Link to={`/pyhat-${page.year}/helluntaipaiva`}>helluntaipäivää</Link>.
             </p>
+            <HelatorstaiHistory />
 
             <h2>Helatorstai lähivuosina</h2>
             <div className="table-wrap">
@@ -279,6 +338,17 @@ const NamedHoliday = () => {
               työehtosopimuksissa se on sovittu koko päivän palkalliseksi vapaapäiväksi.
               Juhannuspäivä ({fmtFullFi(juhannus.jpDate)}) on virallinen pyhäpäivä.
               Katso lisätietoa myös <Link to={`/pyhat-${page.year}/juhannuspaiva`}>juhannuspäivän sivulta</Link>.
+            </p>
+
+            <h2>Juhannus {page.year} ja lomapäivät</h2>
+            <p>
+              Juhannusaatto voi osua 19.-25. kesäkuuta. {juhannusTiming(page)}{" "}
+              Kun aatto on vapaa, juhannuksesta tulee kolmen päivän viikonloppu perjantaista sunnuntaihin.
+            </p>
+            <LeaveOptionsTable page={page} />
+            <p>
+              Seuraavan juhannuksen lähtölaskenta on sivulla{" "}
+              <Link to="/kuinka-monta-paivaa-juhannukseen">kuinka monta päivää juhannukseen</Link>.
             </p>
 
             <h2>Juhannuksen liputus</h2>
@@ -315,7 +385,7 @@ const NamedHoliday = () => {
 
         <UpcomingCalendarPromo />
 
-        <h2>Usein kysyttyä: {page.displayName.toLowerCase()}</h2>
+        <h2>Usein kysyttyä: {page.heading.toLowerCase()} {page.year}</h2>
         <div className="faq-list">
           {faqs.map((item) => (
             <details key={item.q}>
@@ -332,6 +402,11 @@ const NamedHoliday = () => {
               <Link to={landing.path}>{landing.label}</Link>,{" "}
             </>
           )}
+          {relatedHolidays(page).map((item) => (
+            <Fragment key={item.path}>
+              <Link to={item.path}>{item.label}</Link>,{" "}
+            </Fragment>
+          ))}
           <Link to={`/kalenteri-${page.year}`}>kalenteri {page.year}</Link>,{" "}
           <Link to={`/pyhapaivat-${page.year}`}>kaikki pyhäpäivät {page.year}</Link>,{" "}
           <Link to={`/liputuspaivat-${page.year}`}>liputuspäivät {page.year}</Link>,{" "}
@@ -342,7 +417,7 @@ const NamedHoliday = () => {
               </Link>,{" "}
             </>
           )}
-          <Link to={links.month.path}>{links.month.label}</Link>,{" "}
+          <Link to={links.month.path}>{links.month.name}</Link>,{" "}
           <Link to={links.year.path}>{links.year.label}</Link>{" "}
           ja <Link to="/mika-on-viikkonumero">mikä on viikkonumero</Link>.
         </p>
@@ -350,12 +425,12 @@ const NamedHoliday = () => {
         <div className="prevnext">
           {page.year > PRERENDER_MIN_YEAR && (
             <Link to={`/pyhat-${page.year - 1}/${page.slug}`}>
-              <span className="lbl">Edellinen</span>{page.displayName} {page.year - 1}
+              <span className="lbl">Edellinen</span>{page.heading} {page.year - 1}
             </Link>
           )}
           {page.year < PRERENDER_MAX_YEAR && (
             <Link className="nx" to={`/pyhat-${page.year + 1}/${page.slug}`}>
-              <span className="lbl">Seuraava</span>{page.displayName} {page.year + 1}
+              <span className="lbl">Seuraava</span>{page.heading} {page.year + 1}
             </Link>
           )}
         </div>
