@@ -55,7 +55,7 @@ describe("keyword-targeted metadata", () => {
     expect(meta.description).toContain("pitkäperjantai 26.3., pääsiäispäivä 28.3. ja toinen pääsiäispäivä 29.3.2027");
     const faq = holidayFaqs(holidayPageFor(2027, "paasiaispaiva"));
     expect(faq.map((f) => f.q)).toContain("Milloin pääsiäinen 2027 on?");
-    expect(holidayFaqs(holidayPageFor(2027, "vappu"))).toHaveLength(7);
+    expect(holidayFaqs(holidayPageFor(2027, "vappu"))).toHaveLength(10);
   });
 
   it("targets helatorstai and juhannus 2027 with query-led titles and bridge dates", () => {

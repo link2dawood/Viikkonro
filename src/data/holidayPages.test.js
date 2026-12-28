@@ -10,6 +10,8 @@ import {
   juhannusTiming,
   leaveOptions,
   upcomingYears,
+  vappuDayOff,
+  vappuHelatorstai,
   vappuPlanning,
 } from "./holidayPages.js";
 import {
@@ -115,7 +117,7 @@ describe("named holiday pages", () => {
     expect(planning.flag.category).toBe("virallinen");
     expect(planning.flag.altName).toBe("suomalaisen työn päivä");
     expect(planning.flag.date.getTime()).toBe(page.date.getTime());
-    expect(holidayFaqs(page)).toHaveLength(7);
+    expect(holidayFaqs(page)).toHaveLength(10);
     expect(holidayFaqs(page).at(-2).a).toContain(planning.workdayExplanation);
     expect(holidayFaqs(page).at(-2).a).toContain("työehtosopimuksen");
   });
@@ -188,7 +190,19 @@ describe("head-query pages", () => {
     expect(span("paasiaispaiva")).toEqual([[0, 4], [4, 10], [4, 10], [8, 16]]);
     expect(span("helatorstai")).toEqual([[1, 4], [4, 9]]);
     expect(span("juhannusaatto")).toEqual([[0, 3], [4, 9], [5, 10]]);
-    expect(span("vappu")).toEqual([]);
+    expect(span("helluntaipaiva")).toEqual([]);
+  });
+
+  it("plans vappu by its weekday", () => {
+    expect(span("vappu", 2027)).toEqual([[1, 3], [4, 9], [5, 10]]); // Saturday, helatorstai 6.5.
+    expect(span("vappu", 2026)).toEqual([[0, 3], [4, 9]]); // Friday
+    expect(span("vappu", 2028)).toEqual([[0, 3], [4, 9]]); // Monday
+    expect(vappuHelatorstai(holidayPageFor(2027, "vappu")).path).toBe("/pyhat-2027/helatorstai");
+    expect(vappuHelatorstai(holidayPageFor(2026, "vappu"))).toBeNull();
+    expect(vappuDayOff(holidayPageFor(2027, "vappu")).day).toContain("lauantaille");
+    expect(vappuDayOff(holidayPageFor(2028, "vappu")).day).toMatch(/^Kyllä/);
+    expect(vappuDayOff(holidayPageFor(2028, "vappu")).eve).toContain("viikonloppuna");
+    expect(holidayPageMeta(2027, "vappu").title).toBe("Vappu 2027: lauantai 1.5., viikko 17 | Viikko Nro");
   });
 
   it("dates the Easter week", () => {

@@ -9,6 +9,7 @@ import {
   PRERENDER_MIN_YEAR,
   PRERENDER_MAX_YEAR,
   WD,
+  WD_ALLATIVE,
   WD_ESSIVE,
 } from "../components/dateUtils.js";
 import { holidaysInYear } from "./holidays.js";
@@ -16,7 +17,7 @@ import { flagDaysInYear } from "./flagDayPages.js";
 import { countsAsDay, summarizeDayRange } from "./dayRules.js";
 import { eventReviewedAt } from "./eventTemplate.js";
 
-export const VAPPU_UPDATED = "2026-10-12";
+export const VAPPU_UPDATED = "2026-12-28";
 
 // One editorial record per holiday. Dates and official status always come
 // from holidays.js; this registry only supplies stable URLs and explanatory
@@ -366,8 +367,8 @@ export function holidayPageMeta(year, slug) {
   if (!page) return null;
   if (slug === "vappu") {
     return {
-      title: `Vappu ${page.year}: ${fmtShortFi(page.date)}, viikko ${page.week} | Viikko Nro`,
-      description: `Vappu ${page.year} on ${page.weekdayEssive} ${fmtFullFi(page.date)}, viikolla ${page.week}. Katso vappuaatto, ma-pe-työpäivät, suomalaisen työn päivän liputus ja vertaa lähivuosia.`,
+      title: `Vappu ${page.year}: ${page.weekday.toLowerCase()} 1.5., viikko ${page.week} | Viikko Nro`,
+      description: `Vappu ${page.year} on ${page.weekdayEssive} 1.5. (viikko ${page.week}) ja vappuaatto ${WD_ESSIVE[plusDays(page.date, -1).getDay()]} 30.4. Katso, onko vappu vapaapäivä, miten saat pitkän vapaan ja milloin liputetaan.`,
     };
   }
   if (slug === "helatorstai") {
@@ -470,7 +471,10 @@ function loppiainenFaq(page) {
 function vappuFaq(page) {
   const planning = vappuPlanning(page);
   if (!planning) return [];
+  const dayOff = vappuDayOff(page);
   return [
+    { q: `Onko vappu ${page.year} vapaapäivä?`, a: dayOff.day },
+    { q: `Onko vappuaatto ${page.year} vapaapäivä?`, a: dayOff.eve },
     {
       q: `Vähentääkö vappu ${page.year} työpäivien määrää?`,
       a: `${planning.workdayExplanation} Työvuorot ja mahdolliset korvaukset määräytyvät erikseen työpaikan ja sovellettavan työehtosopimuksen mukaan.`,
@@ -541,8 +545,8 @@ function juhannusFaq(page) {
 }
 
 // ---------------------------------------------------------------------------
-// The four pages that answer a head query ("loppiainen 2027", "pääsiäinen
-// 2027", "helatorstai 2027", "juhannus 2027"). One target URL per query, as
+// The pages that answer a head query ("loppiainen 2027", "pääsiäinen 2027",
+// "vappu 2027", "helatorstai 2027", "juhannus 2027"). One target URL per query, as
 // set in docs/seo-2027-growth-plan.md: /juhannuspaiva answers only for its own
 // day and points to /juhannusaatto for the whole celebration.
 // ---------------------------------------------------------------------------
@@ -555,6 +559,7 @@ const ENTITY = {
   paasiaispaiva: { name: "Pääsiäinen", wikipedia: "P%C3%A4%C3%A4si%C3%A4inen", wikidata: "Q21196" },
   helatorstai: { name: "Helatorstai", wikipedia: "Helatorstai", wikidata: "Q51638" },
   juhannusaatto: { name: "Juhannus", wikipedia: "Juhannus", wikidata: "Q154502" },
+  vappu: { name: "Vappu", wikipedia: "Vappu", wikidata: "Q2736808" },
 };
 
 export const isHeadHoliday = (page) => Boolean(page && ENTITY[page.slug]);
@@ -583,11 +588,18 @@ const RELATED = {
   loppiainen: (y) => [[`/pyhat-${y}/paasiaispaiva`, `pääsiäinen ${y}`]],
   paasiaispaiva: (y) => [
     [`/laskiainen-${y}`, `laskiainen ${y}`],
+    [`/pyhat-${y}/vappu`, `vappu ${y}`],
     [`/pyhat-${y}/helatorstai`, `helatorstai ${y}`],
     [`/pyhat-${y}/helluntaipaiva`, `helluntai ${y}`],
     [`/pyhat-${y}/loppiainen`, `loppiainen ${y}`],
   ],
+  vappu: (y) => [
+    [`/pyhat-${y}/paasiaispaiva`, `pääsiäinen ${y}`],
+    [`/pyhat-${y}/helatorstai`, `helatorstai ${y}`],
+    [`/pyhat-${y}/juhannusaatto`, `juhannus ${y}`],
+  ],
   helatorstai: (y) => [
+    [`/pyhat-${y}/vappu`, `vappu ${y}`],
     [`/pyhat-${y}/paasiaispaiva`, `pääsiäinen ${y}`],
     [`/pyhat-${y}/helluntaipaiva`, `helluntai ${y}`],
     [`/pyhat-${y}/juhannusaatto`, `juhannus ${y}`],
@@ -610,6 +622,7 @@ const plusDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date
 const COUNTDOWN = {
   loppiainen: { nameCap: "Loppiainen", illative: "loppiaiseen" },
   paasiaispaiva: { nameCap: "Pääsiäispäivä", illative: "pääsiäispäivään" },
+  vappu: { nameCap: "Vappu", illative: "vappuun" },
   helatorstai: { nameCap: "Helatorstai", illative: "helatorstaihin" },
   juhannusaatto: { nameCap: "Juhannusaatto", illative: "juhannusaattoon" },
 };
@@ -627,8 +640,21 @@ const LEAVE_SPANS = {
   juhannusaatto: [[0, 2], [-6, 2], [0, 9]],
 };
 
+// Vappu keeps its date and changes weekday, so its spans go by weekday
+// (0 = Sunday). Each runs over whole weekends around 1.5.
+const VAPPU_SPANS = [
+  [[-1, 7], [-8, 0]],
+  [[-2, 0], [-2, 6]],
+  [[-3, 0], [-3, 5]],
+  [[-4, 0], [0, 4], [-4, 4]],
+  [[0, 3], [-5, 3]],
+  [[0, 2], [-6, 2]],
+  [[-1, 1], [0, 8], [-1, 8]],
+];
+
 export function leaveOptions(page) {
-  return (LEAVE_SPANS[page.slug] ?? []).map(([from, to]) => {
+  const spans = page.slug === "vappu" ? VAPPU_SPANS[page.date.getDay()] : LEAVE_SPANS[page.slug];
+  return (spans ?? []).map(([from, to]) => {
     const start = plusDays(page.date, from);
     const end = plusDays(page.date, to);
     const { counted, days } = summarizeDayRange("FINLAND_PLANNER", start, end);
@@ -660,6 +686,31 @@ export function upcomingYears(page, count = 5) {
       ...holidayPageFor(year, page.slug),
       goodFriday: holidayPageFor(year, "pitkaperjantai").date,
     }));
+}
+
+// Whether vappu and vappuaatto are days off this year, for the visible answer
+// and the FAQ alike.
+export function vappuDayOff(page) {
+  const weekend = [0, 6].includes(page.date.getDay());
+  const eve = plusDays(page.date, -1);
+  const eveWeekend = [0, 6].includes(eve.getDay());
+  return {
+    day: weekend
+      ? `Vappu on virallinen vapaapäivä, mutta vuonna ${page.year} se osuu ${WD_ALLATIVE[page.date.getDay()]}. Viikonlopulle osuvan vapun tilalle ei tule vapaata arkipäivää, joten maanantaista perjantaihin työskentelevä ei saa ylimääräistä vapaata.`
+      : `Kyllä. Vappu on virallinen vapaapäivä, ja vuonna ${page.year} se osuu ${WD_ALLATIVE[page.date.getDay()]}. Useimmilla aloilla se on palkallinen vapaapäivä.`,
+    eve: eveWeekend
+      ? `Vappuaatto ei ole virallinen pyhäpäivä, mutta vuonna ${page.year} se on ${WD_ESSIVE[eve.getDay()]} eli viikonloppuna.`
+      : `Ei. Vappuaatto ${WD_ESSIVE[eve.getDay()]} ${fmtShortFi(eve)} ei ole virallinen pyhäpäivä, vaan tavallinen työpäivä, ellei työpaikalla ole sovittu toisin.`,
+  };
+}
+
+// Helatorstai when it falls within the week after a weekend vappu, where the
+// same leave days cover both. Null otherwise.
+export function vappuHelatorstai(page) {
+  if (page.slug !== "vappu" || page.date.getDay() !== 6) return null;
+  const helatorstai = holidayPageFor(page.year, "helatorstai");
+  const gap = Math.round((helatorstai.date - page.date) / 86400000);
+  return gap > 0 && gap < 8 ? helatorstai : null;
 }
 
 // Where this year's juhannusaatto falls inside its 19.-25. kesäkuuta window.
