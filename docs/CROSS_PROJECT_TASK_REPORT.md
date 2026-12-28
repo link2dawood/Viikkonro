@@ -116,10 +116,11 @@ The Viikkonro status applies once its pull request is merged.
 
 ## 2026-12-28: holiday keywords for 2027
 
-The owner named four Finnish keywords, so this task covers Viikkonro only.
+Task HOLIDAY_KEYWORDS_20261228. The owner named four Finnish keywords, so the
+task is limited to Viikkonro. The other two sites were checked, not changed.
 
-| Site | Language | Task | Status | Validation / outcome |
-| --- | --- | --- | --- | --- |
-| Weeknr.date | nl | HOLIDAY_KEYWORDS_20261228 | pending | Outside this task: the owner named Finnish keywords. The equivalent Dutch holiday pages exist but have not had the same content work. |
-| NumeroSemanas | es | HOLIDAY_KEYWORDS_20261228 | pending | Outside this task: the owner named Finnish keywords. The equivalent Spanish holiday pages exist but have not had the same content work. |
-| Viikkonro | fi | HOLIDAY_KEYWORDS_20261228 | complete | Starting status pending: thin pages, juhannus split over three URLs, and home page links for loppiainen pointing at the page Google does not rank. One target URL per query under /pyhat-{year}/, with leave tables, Easter week, coming years, countdown, more FAQs, entity schema and links between the holidays. /loppiainen-{year} and /juhannuspaiva now target their own queries. Facts from the University of Helsinki Almanac Office. Release gate passed (1482 unit tests, artifact checks, crawl OK). |
+| Site | Language | Starting status | Final status | Files checked or changed | Validation / remaining work |
+| --- | --- | --- | --- | --- | --- |
+| Weeknr.date | nl | not_applicable | not_applicable | Checked live: `/feestdagen-2027` and the sitemap's holiday URLs. No files changed. | The keywords are Finnish. Similar content work on the Dutch holiday pages would be a separate task. |
+| NumeroSemanas | es | not_applicable | not_applicable | Checked live: `/festivos/2027/reyes`, `/festivos/2027/viernes-santo`. No files changed. | The keywords are Finnish. Similar content work on the Spanish holiday pages would be a separate task. |
+| Viikkonro | fi | pending | complete | `src/data/holidayPages.js`, `src/data/upcomingEvents.js`, `src/data/seasonalPages.js`, `src/data/seo.js`, `src/data/eventTemplate.js`, `src/data/pageJsonLd.js`, `prerender.js`, `src/pages/NamedHoliday.jsx`, `src/pages/EpiphanyHoliday.jsx`, `src/components/HolidayKeywordSections.jsx`, their tests, `docs/event-page-template.md`, `README.md`, `config.env` | One target URL per query, more content, entity schema and internal links. Release gate passed (1482 unit tests, 53 artifact checks, crawl OK). |
