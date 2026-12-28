@@ -170,6 +170,7 @@ import {
 import {
   observancePage,
   observanceMeta,
+  observanceAbout,
   observanceFaqs,
   upcomingYears,
   OBSERVANCE_SLUG_RE,
@@ -2916,7 +2917,7 @@ export function observanceNodes(url) {
   return [
     pageNode(url, "WebPage", {
       description: observanceMeta(m[1], +m[2]).description,
-      about: { "@type": "Thing", name: page.name },
+      about: observanceAbout(page),
       mentions: [
         { "@id": `${canonicalFor(page.weekPath)}#webpage` },
         ...(isIndexable(page.monthPath)

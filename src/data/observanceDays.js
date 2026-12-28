@@ -87,6 +87,9 @@ export const OBSERVANCES = [
     date: (y) => nthSunday(y, 4, 2),
     rule: "Äitienpäivää vietetään toukokuun toisena sunnuntaina, joten se osuu aina 8. ja 14. toukokuuta välille.",
     flagDay: "Äitienpäivä on virallinen liputuspäivä, jolloin Suomen lippu nostetaan salkoon.",
+    // Same rule as FLAG_TIMES in flagDayPages.js.
+    flagTimes: "Lippu nostetaan salkoon kello 8 ja lasketaan auringon laskiessa, viimeistään kello 21.",
+    sameAs: ["https://fi.wikipedia.org/wiki/%C3%84itienp%C3%A4iv%C3%A4", "https://www.wikidata.org/wiki/Q47502"],
     history: "Suomessa äitienpäivää on juhlittu 1910-luvulta lähtien, ja kalenteriin se on merkitty vuodesta 1947.",
   },
   {
@@ -207,6 +210,15 @@ export function observanceHighlights(page) {
         : `Vuonna ${y} äitienpäivä ei osu samalle päivälle minkään muun liputuspäivän kanssa.`,
       link: { to: `/liputuspaivat-${y}`, label: `Liputuspäivät ${y}` },
     });
+    // Helatorstai is 39 days after Easter Sunday, so in some years it opens
+    // the same long weekend.
+    const ascension = addDays(easterSunday(y), 39);
+    if (daysBetween(ascension, page.date) === 3) {
+      out.push({
+        text: `Vuonna ${y} helatorstai on samalla viikolla, ${whenFi(ascension)}. Jos otat perjantain ${addDays(ascension, 1).getDate()}.${addDays(ascension, 1).getMonth() + 1}. vapaaksi, neljän päivän vapaa päättyy äitienpäivään.`,
+        link: { to: `/pyhat-${y}/helatorstai`, label: `Helatorstai ${y}` },
+      });
+    }
   }
   if (page.slug === "ystavanpaiva") {
     const laskiainen = observancePage("laskiainen", y);
@@ -251,7 +263,7 @@ export const TRADITIONS = {
   isanpaiva:
     "Isänpäivänä muistetaan isiä, isoisiä ja muita isähahmoja esimerkiksi korteilla, lahjoilla ja yhteisellä aamiaisella tai kakkukahveilla. Päiväkodeissa ja kouluissa lapset askartelevat isänpäiväkortteja usein jo edeltävällä viikolla.",
   aitienpaiva:
-    "Äitienpäivänä äideille ja isoäideille viedään kukkia ja kortteja, ja perhe valmistaa usein aamiaisen tai kakkukahvit. Perinteinen äitienpäivän kukka on valkovuokko, jota lapset ovat keränneet kevään ensimmäisistä kukista.",
+    "Äitienpäivänä äideille ja isoäideille viedään kukkia ja kortteja, ja perhe valmistaa usein aamiaisen sänkyyn tai kakkukahvit. Edesmenneitä äitejä saatetaan muistaa käymällä hautausmaalla. Perinteinen äitienpäivän kukka on valkovuokko, jota lapset ovat keränneet kevään ensimmäisistä kukista.",
   ystavanpaiva:
     "Ystävänpäivänä lähetetään kortteja, viestejä ja pieniä lahjoja ystäville, ei vain puolisolle. Kouluissa ja työpaikoilla päivää vietetään usein pienillä yhteisillä hetkillä.",
   laskiainen:
@@ -355,6 +367,14 @@ export function observanceMeta(slug, year) {
   };
 }
 
+// schema.org `about`: this year's day, plus the day itself where its public
+// entity records are listed above.
+export function observanceAbout(page) {
+  const dated = { "@type": "Thing", name: `${page.name} ${page.year}` };
+  if (!page.sameAs) return dated;
+  return [dated, { "@type": "Thing", name: page.name, description: page.rule, sameAs: page.sameAs }];
+}
+
 // Shared by ObservanceDay.jsx (visible <details>) and prerender.js (FAQPage).
 export function observanceFaqs(page) {
   const y = page.year;
@@ -381,6 +401,9 @@ export function observanceFaqs(page) {
       a: page.flagDay,
     },
   ];
+  if (page.flagTimes) {
+    faqs.push({ q: `Mihin aikaan ${page.genitive.replace(/n$/, "nä")} liputetaan?`, a: page.flagTimes });
+  }
   if (page.slug === "isanpaiva") {
     faqs.push({
       q: `Onko isäinpäivä ${y} sama asia kuin isänpäivä?`,
