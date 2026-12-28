@@ -125,6 +125,20 @@ export function UpcomingYearsTable({ page }) {
   );
 }
 
+export function VappuBackground() {
+  return (
+    <>
+      <h2>Miksi vappua vietetään?</h2>
+      <p>
+        Vappu oli alun perin abbedissa Valburgin muistopäivä, jolloin Suomessa juhlittiin kevään
+        tuloa. Myöhemmin siitä tuli ylioppilaiden ja työläisten juhla. Juhlinta alkaa usein jo
+        vappuaattona. Lähde:{" "}
+        <a href={ALMANAC_SOURCE} target="_blank" rel="noopener noreferrer">Yliopiston almanakkatoimisto</a>.
+      </p>
+    </>
+  );
+}
+
 export function HelatorstaiHistory() {
   return (
     <p>

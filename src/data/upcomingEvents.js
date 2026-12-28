@@ -131,6 +131,7 @@ function seasonalCandidates(y) {
   for (const [slug, desc] of [
     ["loppiainen", "Päivämäärä, viikko ja vapaapäivä"],
     ["paasiaispaiva", "Pyhät, viikot ja vapaapäivät"],
+    ["vappu", "Viikonpäivä, vappuaatto ja vapaat"],
     ["helatorstai", "Päivämäärä, viikko ja siltapäivä"],
     ["juhannusaatto", "Juhannusaatto, juhannuspäivä ja viikko"],
   ]) {

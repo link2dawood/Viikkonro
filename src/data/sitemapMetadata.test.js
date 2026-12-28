@@ -26,8 +26,8 @@ describe("sitemap content modification dates", () => {
 
   it("records the Vappu editorial update without making it a daily or future date", () => {
     expect(sitemapLastmod("/pyhat-2027/vappu", "2026-10-11")).toBe("2026-10-11");
-    expect(sitemapLastmod("/pyhat-2027/vappu", "2026-10-12")).toBe("2026-10-12");
-    expect(sitemapLastmod("/pyhat-2027/vappu", "2026-10-20")).toBe("2026-10-12");
+    expect(sitemapLastmod("/pyhat-2027/vappu", "2026-12-28")).toBe("2026-12-28");
+    expect(sitemapLastmod("/pyhat-2027/vappu", "2027-01-20")).toBe("2026-12-28");
     expect(sitemapLastmod("/pyhat-2027/loppiainen", "2026-10-20")).toBe("2026-10-11");
   });
 });

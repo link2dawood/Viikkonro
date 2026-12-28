@@ -9,6 +9,7 @@ import {
   HolidayCountdown,
   LeaveOptionsTable,
   UpcomingYearsTable,
+  VappuBackground,
 } from "../components/HolidayKeywordSections";
 import {
   PRERENDER_MAX_YEAR,
@@ -30,6 +31,8 @@ import {
   loppiainenBridge,
   relatedHolidays,
   seasonalLandingFor,
+  vappuDayOff,
+  vappuHelatorstai,
   vappuPlanning,
 } from "../data/holidayPages";
 import { HOLIDAY_LEGAL_BASIS } from "../data/holidays";
@@ -61,6 +64,7 @@ const NamedHoliday = () => {
   const legalBasis = HOLIDAY_LEGAL_BASIS[page.displayName];
   const easter = EASTER_SLUGS.includes(page.slug) ? easterHolidays(page.year) : null;
   const vappu = vappuPlanning(page);
+  const vappuWeek = vappu && vappuHelatorstai(page);
   const helatorstai = helatorstaiPlanning(page);
   const juhannus = juhannusPlanning(page);
   const bridge = loppiainenBridge(page);
@@ -171,6 +175,26 @@ const NamedHoliday = () => {
           </>
         )}
 
+        {vappu && (
+          <>
+            <h2>Onko vappu {page.year} vapaapäivä?</h2>
+            <p>{vappuDayOff(page).day}</p>
+
+            <h2>Onko vappuaatto {page.year} vapaapäivä?</h2>
+            <p>{vappuDayOff(page).eve}</p>
+
+            <h2>Vapun {page.year} vapaat ja lomapäivät</h2>
+            {vappuWeek && (
+              <p>
+                Vuonna {page.year} <Link to={vappuWeek.path}>helatorstai</Link> on heti vapun
+                jälkeisellä viikolla, torstaina {fmtFullFi(vappuWeek.date)}. Siksi samoilla
+                lomapäivillä saa molemmat juhlat samaan vapaaseen.
+              </p>
+            )}
+            <LeaveOptionsTable page={page} />
+          </>
+        )}
+
         {bridge && (
           <>
             <h2>Loppiainen {page.year}: 6 päivää vapaata kahdella lomapäivällä</h2>
@@ -250,7 +274,7 @@ const NamedHoliday = () => {
             <p>
               Vappuaatto on {vappu.eveWeekdayEssive} {fmtFullFi(vappu.eve)}.
               Vappupäivä on seuraavana päivänä, {page.weekdayEssive} {fmtFullFi(page.date)}.
-              Vappuaatto ei ole sama päivä kuin virallinen pyhäpäivä 1. toukokuuta.
+              Vain vappupäivä on virallinen pyhäpäivä.
             </p>
 
             <h2>Vappu {page.year} ja työpäivät</h2>
@@ -272,6 +296,8 @@ const NamedHoliday = () => {
               Katso päivän tiedot <Link to={`/liputuspaivat-${page.year}#vappu`}>vuoden {page.year} liputuspäivistä</Link>.
               Liputuspäivän asema ei yksin määritä työpaikan työvuoroja.
             </p>
+
+            <VappuBackground />
 
             <h2>Vappu lähivuosina</h2>
             <div className="table-wrap">

@@ -124,3 +124,13 @@ task is limited to Viikkonro. The other two sites were checked, not changed.
 | Weeknr.date | nl | not_applicable | not_applicable | Checked live: `/feestdagen-2027` and the sitemap's holiday URLs. No files changed. | The keywords are Finnish. Similar content work on the Dutch holiday pages would be a separate task. |
 | NumeroSemanas | es | not_applicable | not_applicable | Checked live: `/festivos/2027/reyes`, `/festivos/2027/viernes-santo`. No files changed. | The keywords are Finnish. Similar content work on the Spanish holiday pages would be a separate task. |
 | Viikkonro | fi | pending | complete | `src/data/holidayPages.js`, `src/data/upcomingEvents.js`, `src/data/seasonalPages.js`, `src/data/seo.js`, `src/data/eventTemplate.js`, `src/data/pageJsonLd.js`, `prerender.js`, `src/pages/NamedHoliday.jsx`, `src/pages/EpiphanyHoliday.jsx`, `src/components/HolidayKeywordSections.jsx`, their tests, `docs/event-page-template.md`, `README.md`, `config.env` | One target URL per query, more content, entity schema and internal links. Release gate passed (1482 unit tests, 53 artifact checks, crawl OK). |
+
+## 2026-12-28: vappu 2027
+
+Task VAPPU_KEYWORD_20261228. A Finnish keyword, so the task is limited to Viikkonro.
+
+| Site | Language | Starting status | Final status | Files checked or changed | Validation / remaining work |
+| --- | --- | --- | --- | --- | --- |
+| Weeknr.date | nl | not_applicable | not_applicable | Sitemap checked, no files changed. | Vappu is a Finnish holiday; 1 May is not a public holiday in the Netherlands. |
+| NumeroSemanas | es | not_applicable | not_applicable | No files changed. | Vappu is a Finnish holiday. The Spanish 1 May page would be a separate task. |
+| Viikkonro | fi | pending | complete | `src/data/holidayPages.js`, `src/data/upcomingEvents.js`, `src/components/HolidayKeywordSections.jsx`, `src/pages/NamedHoliday.jsx`, their tests, `README.md`, `config.env` | Starting status pending: position 9.9, and the page did not say whether vappu is a day off when it falls on a Saturday. Added the day-off answers for vappu and vappuaatto, leave tables by weekday including the helatorstai week, background from the University of Helsinki Almanac Office, more FAQs, entity schema, links between the holidays and a new title. Release gate passed. |
