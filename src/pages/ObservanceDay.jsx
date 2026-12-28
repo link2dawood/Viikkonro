@@ -167,7 +167,7 @@ const ObservanceDay = ({ slug, year }) => {
           Onko {lower} liputuspäivä?
         </h2>
         <p>
-          {page.flagDay} Kaikki vuoden liputuspäivät löydät sivulta{" "}
+          {page.flagDay} {page.flagTimes ? `${page.flagTimes} ` : ""}Kaikki vuoden liputuspäivät löydät sivulta{" "}
           <Link to={`/liputuspaivat-${y}`}>liputuspäivät {y}</Link> ja viralliset
           vapaapäivät sivulta <Link to={`/pyhapaivat-${y}`}>pyhäpäivät {y}</Link>.
         </p>

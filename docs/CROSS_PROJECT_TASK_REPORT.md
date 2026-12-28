@@ -134,3 +134,13 @@ Task VAPPU_KEYWORD_20261228. A Finnish keyword, so the task is limited to Viikko
 | Weeknr.date | nl | not_applicable | not_applicable | Sitemap checked, no files changed. | Vappu is a Finnish holiday; 1 May is not a public holiday in the Netherlands. |
 | NumeroSemanas | es | not_applicable | not_applicable | No files changed. | Vappu is a Finnish holiday. The Spanish 1 May page would be a separate task. |
 | Viikkonro | fi | pending | complete | `src/data/holidayPages.js`, `src/data/upcomingEvents.js`, `src/components/HolidayKeywordSections.jsx`, `src/pages/NamedHoliday.jsx`, their tests, `README.md`, `config.env` | Starting status pending: position 9.9, and the page did not say whether vappu is a day off when it falls on a Saturday. Added the day-off answers for vappu and vappuaatto, leave tables by weekday including the helatorstai week, background from the University of Helsinki Almanac Office, more FAQs, entity schema, links between the holidays and a new title. Release gate passed. |
+
+## 2026-12-28: äitienpäivä 2027
+
+Task MOTHERS_DAY_KEYWORD_20261228. A Finnish keyword, so the task is limited to Viikkonro.
+
+| Site | Language | Starting status | Final status | Files checked or changed | Validation / remaining work |
+| --- | --- | --- | --- | --- | --- |
+| Weeknr.date | nl | not_applicable | not_applicable | Checked: `src/data/observanceDays.js` and the live `/moederdag-2027`. No change. | The keyword is Finnish. The Dutch page exists with date, week, coming years and FAQs. |
+| NumeroSemanas | es | not_applicable | not_applicable | Checked: `src/` and `scripts/` on `main`. No change. | The keyword is Finnish. The site has no Día de la Madre page; Spain keeps the day on another date, so a page would be a separate task. |
+| Viikkonro | fi | pending | complete | `src/data/observanceDays.js`, `src/pages/ObservanceDay.jsx`, `src/data/holidayPages.js`, `src/data/eventTemplate.js`, `src/data/pageJsonLd.js`, `prerender.js`, their tests, `README.md`, `config.env` | Starting status pending: the page already had a countdown, traditions, FAQs and coming years, but no flag times, entity schema or links with helatorstai and vappu. All added; in 2027 helatorstai is in the same week. Facts from the University of Helsinki Almanac Office. Release gate passed. |

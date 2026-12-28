@@ -79,6 +79,7 @@ describe("event review dates", () => {
   it("records a date for every page refreshed in the 2026-11-22 pass", () => {
     expect(Object.keys(EVENT_REVIEWS).sort()).toEqual([
       "/adventti-2026",
+      "/aitienpaiva-2027",
       "/itsenaisyyspaiva-2026",
       "/joulu-2026",
       "/loppiainen-2027",

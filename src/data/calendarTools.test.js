@@ -470,6 +470,15 @@ describe("observance days", () => {
     expect(fact.text).toContain("Eurooppa-päivä");
   });
 
+  it("links äitienpäivä to helatorstai only when both fall in one week", () => {
+    const texts = (y) => observanceHighlights(observancePage("aitienpaiva", y)).map((h) => h.text).join(" ");
+    expect(texts(2027)).toContain("helatorstai on samalla viikolla, torstaina 6. toukokuuta 2027");
+    expect(texts(2027)).toContain("perjantain 7.5.");
+    expect(texts(2026)).not.toContain("helatorstai");
+    const faqs = observanceFaqs(observancePage("aitienpaiva", 2027));
+    expect(faqs.map((f) => f.q)).toContain("Mihin aikaan äitienpäivänä liputetaan?");
+  });
+
   it("routes only the five observance slugs", () => {
     expect(OBSERVANCE_SLUG_RE.test("isanpaiva-2026")).toBe(true);
     expect(OBSERVANCE_SLUG_RE.test("isanpaiva-26")).toBe(false);

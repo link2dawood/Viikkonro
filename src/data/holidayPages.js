@@ -594,12 +594,14 @@ const RELATED = {
     [`/pyhat-${y}/loppiainen`, `loppiainen ${y}`],
   ],
   vappu: (y) => [
+    [`/aitienpaiva-${y}`, `äitienpäivä ${y}`],
     [`/pyhat-${y}/paasiaispaiva`, `pääsiäinen ${y}`],
     [`/pyhat-${y}/helatorstai`, `helatorstai ${y}`],
     [`/pyhat-${y}/juhannusaatto`, `juhannus ${y}`],
   ],
   helatorstai: (y) => [
     [`/pyhat-${y}/vappu`, `vappu ${y}`],
+    [`/aitienpaiva-${y}`, `äitienpäivä ${y}`],
     [`/pyhat-${y}/paasiaispaiva`, `pääsiäinen ${y}`],
     [`/pyhat-${y}/helluntaipaiva`, `helluntai ${y}`],
     [`/pyhat-${y}/juhannusaatto`, `juhannus ${y}`],

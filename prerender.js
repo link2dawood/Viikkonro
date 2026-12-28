@@ -186,6 +186,7 @@ import {
 import {
   OBSERVANCES,
   OBSERVANCE_SLUG_RE,
+  observanceAbout,
   observanceFaqs,
   observanceMeta,
   observancePage,
@@ -3734,7 +3735,7 @@ function observanceNodes(url) {
       description: observanceMeta(m[1], +m[2]).description,
       // Same source as the sitemap lastmod and the visible "Päivitetty" line.
       ...(sitemapLastmod(url, RENDER_DAY) ? { dateModified: sitemapLastmod(url, RENDER_DAY) } : {}),
-      about: { "@type": "Thing", name: page.name },
+      about: observanceAbout(page),
       mentions: [
         { "@id": `${canonicalFor(page.weekPath)}#webpage` },
         ...(isIndexable(page.monthPath)
