@@ -479,6 +479,21 @@ describe("observance days", () => {
     expect(faqs.map((f) => f.q)).toContain("Mihin aikaan äitienpäivänä liputetaan?");
   });
 
+  it("gives isänpäivä its own sunset, advent distance and flag time", () => {
+    const page = observancePage("isanpaiva", 2027);
+    expect(dm(page.date)).toBe("14.11.");
+    expect(page.flagTimes).toMatch(/14\. marraskuuta 2027 kello 15[.:]5\d/);
+    expect(observanceHighlights(page)[1].text).toContain("2 viikkoa ensimmäiseen adventtiin");
+    expect(observanceHighlights(observancePage("isanpaiva", 2026))[1].text).toContain("3 viikkoa");
+    const answers = observanceFaqs(page).map((f) => f.a).join(" ");
+    expect(answers).toContain("20. kesäkuuta 2027");
+    for (let y = 2020; y <= 2035; y++) {
+      const meta = observanceMeta("isanpaiva", y);
+      expect(meta.title.length).toBeLessThanOrEqual(60);
+      expect(meta.description.length).toBeLessThanOrEqual(160);
+    }
+  });
+
   it("routes only the five observance slugs", () => {
     expect(OBSERVANCE_SLUG_RE.test("isanpaiva-2026")).toBe(true);
     expect(OBSERVANCE_SLUG_RE.test("isanpaiva-26")).toBe(false);

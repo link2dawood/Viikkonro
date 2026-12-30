@@ -80,6 +80,7 @@ describe("event review dates", () => {
     expect(Object.keys(EVENT_REVIEWS).sort()).toEqual([
       "/adventti-2026",
       "/aitienpaiva-2027",
+      "/isanpaiva-2027",
       "/itsenaisyyspaiva-2026",
       "/joulu-2026",
       "/loppiainen-2027",

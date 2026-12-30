@@ -144,3 +144,13 @@ Task MOTHERS_DAY_KEYWORD_20261228. A Finnish keyword, so the task is limited to 
 | Weeknr.date | nl | not_applicable | not_applicable | Checked: `src/data/observanceDays.js` and the live `/moederdag-2027`. No change. | The keyword is Finnish. The Dutch page exists with date, week, coming years and FAQs. |
 | NumeroSemanas | es | not_applicable | not_applicable | Checked: `src/` and `scripts/` on `main`. No change. | The keyword is Finnish. The site has no Día de la Madre page; Spain keeps the day on another date, so a page would be a separate task. |
 | Viikkonro | fi | pending | complete | `src/data/observanceDays.js`, `src/pages/ObservanceDay.jsx`, `src/data/holidayPages.js`, `src/data/eventTemplate.js`, `src/data/pageJsonLd.js`, `prerender.js`, their tests, `README.md`, `config.env` | Starting status pending: the page already had a countdown, traditions, FAQs and coming years, but no flag times, entity schema or links with helatorstai and vappu. All added; in 2027 helatorstai is in the same week. Facts from the University of Helsinki Almanac Office. Release gate passed. |
+
+## 2026-12-29: isänpäivä 2027
+
+Task FATHERS_DAY_KEYWORD_20261229. A Finnish keyword, so the task is limited to Viikkonro.
+
+| Site | Language | Starting status | Final status | Files checked or changed | Validation / remaining work |
+| --- | --- | --- | --- | --- | --- |
+| Weeknr.date | nl | not_applicable | not_applicable | Checked: `src/data/observanceDays.js` and the live `/vaderdag-2027`. No change. | The keyword is Finnish. The Dutch page exists. |
+| NumeroSemanas | es | not_applicable | not_applicable | Checked: `src/` and `scripts/` on `main`. No change. | The keyword is Finnish. The site has no Día del Padre page; Spain keeps the day on 19 March, so a page would be a separate task. |
+| Viikkonro | fi | pending | complete | `src/data/observanceDays.js`, `src/data/holidayPages.js`, `src/data/eventTemplate.js`, their tests, `README.md`, `config.env` | Starting status pending: the page already had a countdown, traditions, FAQs and coming years, but no flag times, entity schema or links with pyhäinpäivä and adventti. All added, with the Helsinki sunset computed for each year. Facts from the University of Helsinki Almanac Office. Release gate passed. |

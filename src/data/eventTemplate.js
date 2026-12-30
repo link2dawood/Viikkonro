@@ -41,6 +41,7 @@ export const EVENT_REVIEWS = Object.freeze({
   "/pyhat-2027/juhannusaatto": "2026-12-28",
   "/pyhat-2027/juhannuspaiva": "2026-12-28",
   "/aitienpaiva-2027": "2026-12-28",
+  "/isanpaiva-2027": "2026-12-29",
 });
 
 // The review date for a path, or null when that page has no recorded review.
