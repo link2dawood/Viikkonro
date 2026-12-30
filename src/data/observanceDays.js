@@ -14,6 +14,9 @@
 //   asetuksella").
 // - Laskiaissunnuntai is seven weeks (49 days) before Easter Sunday; checked
 //   against the published 2026 dates 15.2. (sunnuntai) and 17.2. (tiistai).
+// - Isänpäivä, checked 2026-12-29: almanac since 1987 and official flag day
+//   since 2019 on the same almanac page. The United States keeps Father's Day
+//   on the third Sunday of June (36 U.S.C. 109).
 // Every date below is computed; nothing is typed in per year.
 import {
   fmtFullFi,
@@ -27,6 +30,7 @@ import {
   WD_ESSIVE,
 } from "../components/dateUtils.js";
 import { easterSunday, getLiputuspaivat } from "./juhlapaivat.js";
+import { formatHelsinkiTime, sunTimesForDate } from "./sunTimes.js";
 
 export const ALMANAC_URL = "https://almanakka.helsinki.fi/fi/liputus-ja-juhlapaivat/";
 export const FACTS_CHECKED = "28.9.2026";
@@ -76,6 +80,10 @@ export const OBSERVANCES = [
     date: (y) => nthSunday(y, 10, 2),
     rule: "Isänpäivää vietetään marraskuun toisena sunnuntaina, joten se osuu aina 8. ja 14. marraskuuta välille.",
     flagDay: "Isänpäivä on virallinen liputuspäivä. Almanakassa se on ollut vuodesta 1987 vakiintuneena liputuspäivänä, ja valtioneuvosto muutti sen viralliseksi liputuspäiväksi vuonna 2019.",
+    // Same rule as FLAG_TIMES in flagDayPages.js. In November the sun sets well
+    // before 21, so the answer gives that day's own sunset instead of the cap.
+    flagTimes: (date) => `Lippu nostetaan salkoon kello 8 ja lasketaan auringon laskiessa. Helsingissä aurinko laskee ${fmtFullFi(date)} kello ${formatHelsinkiTime(sunTimesForDate(date).sunset)}, muualla Suomessa eri aikaan.`,
+    sameAs: ["https://fi.wikipedia.org/wiki/Is%C3%A4np%C3%A4iv%C3%A4", "https://www.wikidata.org/wiki/Q134847"],
     history: "Isänpäivä on ollut suomalaisessa almanakassa vuodesta 1987. Vuodesta 2019 alkaen isänpäivän liputus on ollut yhtä virallista kuin äitienpäivän.",
   },
   {
@@ -88,7 +96,7 @@ export const OBSERVANCES = [
     rule: "Äitienpäivää vietetään toukokuun toisena sunnuntaina, joten se osuu aina 8. ja 14. toukokuuta välille.",
     flagDay: "Äitienpäivä on virallinen liputuspäivä, jolloin Suomen lippu nostetaan salkoon.",
     // Same rule as FLAG_TIMES in flagDayPages.js.
-    flagTimes: "Lippu nostetaan salkoon kello 8 ja lasketaan auringon laskiessa, viimeistään kello 21.",
+    flagTimes: () => "Lippu nostetaan salkoon kello 8 ja lasketaan auringon laskiessa, viimeistään kello 21.",
     sameAs: ["https://fi.wikipedia.org/wiki/%C3%84itienp%C3%A4iv%C3%A4", "https://www.wikidata.org/wiki/Q47502"],
     history: "Suomessa äitienpäivää on juhlittu 1910-luvulta lähtien, ja kalenteriin se on merkitty vuodesta 1947.",
   },
@@ -150,6 +158,7 @@ export function observancePage(slug, year) {
   const date = def.date(y);
   return {
     ...def,
+    flagTimes: def.flagTimes?.(date),
     year: y,
     date,
     extras: def.extra ? def.extra(y) : [],
@@ -199,6 +208,11 @@ export function observanceHighlights(page) {
     out.push({
       text: `Isänpäivä on aina kahdeksan päivää pyhäinpäivän jälkeen. Vuonna ${y} pyhäinpäivä on ${whenFi(allSaints)}.`,
       link: { to: `/pyhat-${y}/pyhainpaiva`, label: `Pyhäinpäivä ${y}` },
+    });
+    const advent = firstAdvent(y);
+    out.push({
+      text: `Isänpäivästä on ${daysBetween(page.date, advent) / 7} viikkoa ensimmäiseen adventtiin, joka on ${whenFi(advent)}.`,
+      link: { to: observancePath("adventti", y), label: `1. adventti ${y}` },
     });
   }
   if (page.slug === "aitienpaiva") {
@@ -261,7 +275,7 @@ export function observanceHighlights(page) {
 // Well-known customs of each day, one paragraph for the "Perinteet" section.
 export const TRADITIONS = {
   isanpaiva:
-    "Isänpäivänä muistetaan isiä, isoisiä ja muita isähahmoja esimerkiksi korteilla, lahjoilla ja yhteisellä aamiaisella tai kakkukahveilla. Päiväkodeissa ja kouluissa lapset askartelevat isänpäiväkortteja usein jo edeltävällä viikolla.",
+    "Isänpäivänä muistetaan isiä, isoisiä ja muita isähahmoja esimerkiksi korteilla, lahjoilla, sänkyyn tuodulla aamiaisella tai yhteisillä kakkukahveilla. Monelle tärkeintä on yhdessä vietetty aika. Päiväkodeissa ja kouluissa lapset askartelevat isänpäiväkortteja usein jo edeltävällä viikolla.",
   aitienpaiva:
     "Äitienpäivänä äideille ja isoäideille viedään kukkia ja kortteja, ja perhe valmistaa usein aamiaisen sänkyyn tai kakkukahvit. Edesmenneitä äitejä saatetaan muistaa käymällä hautausmaalla. Perinteinen äitienpäivän kukka on valkovuokko, jota lapset ovat keränneet kevään ensimmäisistä kukista.",
   ystavanpaiva:
@@ -357,7 +371,7 @@ export function observanceMeta(slug, year) {
     page.slug === "laskiainen"
       ? `Laskiaistiistai ${page.year} on ${fmtMd(extra.date)} ja laskiaissunnuntai ${fmtMd(page.date)} Ei virallinen vapaapäivä. Katso, miksi päivä vaihtuu vuosittain ja päivämäärät tuleville vuosille.`
       : page.slug === "isanpaiva"
-      ? `Milloin on isänpäivä ${page.year}? ${whenFi(page.date)}. Se kuuluu viikkoon ${page.week} ja on virallinen liputuspäivä.`
+      ? `${lead} Katso liputusajat, perinteet ja tulevien vuosien päivät. Isänpäivä on virallinen liputuspäivä.`
       : page.slug === "adventti"
         ? `Milloin on adventti ${page.year}? Katso kaikki adventtisunnuntait: 1. adventti ${fmtMd(page.date)}, 2. adventti ${fmtMd(page.extras[0].date)}, 3. adventti ${fmtMd(page.extras[1].date)} ja 4. adventti ${fmtMd(page.extras[2].date)}${page.year}.`
         : `${lead} Katso päivän määräytyminen, liputus ja päivämäärät tuleville vuosille.`;
@@ -407,7 +421,11 @@ export function observanceFaqs(page) {
   if (page.slug === "isanpaiva") {
     faqs.push({
       q: `Onko isäinpäivä ${y} sama asia kuin isänpäivä?`,
-      a: `Kyllä. Isäinpäivä on vanhahtava nimitys isänpäivälle. Vuonna ${y} Isänpäivää vietetään ${whenFi(page.date)}.`,
+      a: `Kyllä. Isäinpäivä on vanhahtava nimitys isänpäivälle. Vuonna ${y} isänpäivää vietetään ${whenFi(page.date)}.`,
+    });
+    faqs.push({
+      q: "Onko isänpäivä samana päivänä kaikissa maissa?",
+      a: `Ei. Suomessa isänpäivä on marraskuun toinen sunnuntai, mutta esimerkiksi Yhdysvalloissa se on kesäkuun kolmas sunnuntai. Vuonna ${y} Yhdysvaltain isänpäivä on ${fmtFullFi(nthSunday(y, 5, 3))}.`,
     });
   }
   if (page.slug === "adventti") {

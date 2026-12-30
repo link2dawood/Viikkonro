@@ -611,6 +611,10 @@ const RELATED = {
     [`/pyhat-${y}/helatorstai`, `helatorstai ${y}`],
   ],
   juhannuspaiva: (y) => [[`/pyhat-${y}/juhannusaatto`, `juhannus ${y}`]],
+  pyhainpaiva: (y) => [
+    [`/isanpaiva-${y}`, `isänpäivä ${y}`],
+    [`/adventti-${y}`, `1. adventti ${y}`],
+  ],
 };
 
 // Neighbouring holidays: the visible "Katso myös" links and the schema
