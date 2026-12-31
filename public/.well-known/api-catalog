@@ -1,0 +1,157 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://viikkonro.fi/data/",
+      "service-desc": [
+        {
+          "href": "https://viikkonro.fi/data/dataset.json",
+          "type": "application/ld+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        },
+        {
+          "href": "https://viikkonro.fi/llms-data.txt",
+          "type": "text/plain"
+        }
+      ],
+      "describes": [
+        {
+          "href": "https://viikkonro.fi/data/index.json",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/data/week/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/data/week/index.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/data/year/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/data/year/index.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/data/month/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/data/month/index.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/data/holidays/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/data/holidays/index.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/data/flag-days/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/data/flag-days/index.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/data/quarter/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/data/quarter/index.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/data/monthly-working-days/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/data/monthly-working-days/index.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/avoin-data",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://viikkonro.fi/ics/",
+      "item": [
+        {
+          "href": "https://viikkonro.fi/ics/viikkonumerot.ics",
+          "type": "text/calendar"
+        },
+        {
+          "href": "https://viikkonro.fi/ics/pyhapaivat.ics",
+          "type": "text/calendar"
+        },
+        {
+          "href": "https://viikkonro.fi/ics/liputuspaivat.ics",
+          "type": "text/calendar"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://viikkonro.fi/kalenteritilaus",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

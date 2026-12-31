@@ -10,6 +10,10 @@ Allow: /
 LLM-Content: https://viikkonro.fi/llms.txt
 LLM-Content-Full: https://viikkonro.fi/llms-full.txt
 
+# Search for Agents: site-wide search endpoint for AI agents
+# Returns Markdown results; use keywords or natural-language queries
+Agent-Search: https://viikkonro.fi/.well-known/search?q={query}
+
 # Static JSON data feeds — no auth, no rate limit, CDN-cached. One file per
 # ISO week/year/holiday-year, 2020-2035. Prefer these over parsing HTML pages.
 Data-Feed-Index: https://viikkonro.fi/data/index.json

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://agentskills.io/schemas/index.schema.json",
+  "name": "Viikko Nro",
+  "description": "Finnish ISO 8601 week number and calendar data service",
+  "homepage": "https://viikkonro.fi/",
+  "skills": [
+    {
+      "name": "search",
+      "type": "search",
+      "description": "Site-wide search returning Markdown results",
+      "url": "https://viikkonro.fi/.well-known/search?q={query}",
+      "method": "GET",
+      "content_type": "text/markdown"
+    },
+    {
+      "name": "week-lookup",
+      "type": "data",
+      "description": "Get ISO week data including dates, holidays, and flag days",
+      "url": "https://viikkonro.fi/data/week/{year}/{week}.json",
+      "method": "GET",
+      "content_type": "application/json"
+    },
+    {
+      "name": "year-lookup",
+      "type": "data",
+      "description": "Get year data including week count, holidays, and working days",
+      "url": "https://viikkonro.fi/data/year/{year}.json",
+      "method": "GET",
+      "content_type": "application/json"
+    },
+    {
+      "name": "month-lookup",
+      "type": "data",
+      "description": "Get month data including weeks and working days",
+      "url": "https://viikkonro.fi/data/month/{year}/{month}.json",
+      "method": "GET",
+      "content_type": "application/json"
+    },
+    {
+      "name": "holidays-lookup",
+      "type": "data",
+      "description": "Get Finnish public holidays for a year",
+      "url": "https://viikkonro.fi/data/holidays/{year}.json",
+      "method": "GET",
+      "content_type": "application/json"
+    },
+    {
+      "name": "flag-days-lookup",
+      "type": "data",
+      "description": "Get Finnish flag days for a year",
+      "url": "https://viikkonro.fi/data/flag-days/{year}.json",
+      "method": "GET",
+      "content_type": "application/json"
+    },
+    {
+      "name": "quarter-lookup",
+      "type": "data",
+      "description": "Get quarter data including weeks and working days",
+      "url": "https://viikkonro.fi/data/quarter/{year}/{quarter}.json",
+      "method": "GET",
+      "content_type": "application/json"
+    },
+    {
+      "name": "working-days-lookup",
+      "type": "data",
+      "description": "Get monthly working days count",
+      "url": "https://viikkonro.fi/data/monthly-working-days/{year}/{month}.json",
+      "method": "GET",
+      "content_type": "application/json"
+    },
+    {
+      "name": "calendar-feed",
+      "type": "calendar",
+      "description": "iCalendar feed with ISO week numbers",
+      "url": "https://viikkonro.fi/ics/viikkonumerot.ics",
+      "method": "GET",
+      "content_type": "text/calendar"
+    },
+    {
+      "name": "holidays-feed",
+      "type": "calendar",
+      "description": "iCalendar feed with Finnish public holidays",
+      "url": "https://viikkonro.fi/ics/pyhapaivat.ics",
+      "method": "GET",
+      "content_type": "text/calendar"
+    },
+    {
+      "name": "flag-days-feed",
+      "type": "calendar",
+      "description": "iCalendar feed with Finnish flag days",
+      "url": "https://viikkonro.fi/ics/liputuspaivat.ics",
+      "method": "GET",
+      "content_type": "text/calendar"
+    }
+  ]
+}

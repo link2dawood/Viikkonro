@@ -13,6 +13,22 @@ LLM-Content-API: https://viikkonro.fi/llms-api.txt (API endpoints, PDF resources
 LLM-Content-Data: https://viikkonro.fi/llms-data.txt (the 8 /data/ JSON dataset families)
 LLM-Content-Glossary: https://viikkonro.fi/llms-glossary.txt (ISO 8601 rules, holiday/flag-day definitions, entity relationships)
 
+# Search for Agents: site-wide search endpoint for AI agents
+# Returns Markdown results; use keywords or natural-language queries
+Agent-Search: https://viikkonro.fi/.well-known/search?q={query}
+
+# API Catalog (RFC 9727): automated API discovery
+API-Catalog: https://viikkonro.fi/.well-known/api-catalog
+
+# Agent Skills Discovery: capabilities index for AI agents
+Agent-Skills: https://viikkonro.fi/.well-known/agent-skills/index.json
+
+# ARD (Agentic Resource Discovery): comprehensive capability manifest
+AI-Catalog: https://viikkonro.fi/.well-known/ai-catalog.json
+
+# Personal Agent Protocol (Poppy): organization and API discovery
+Poppy: https://viikkonro.fi/.well-known/poppy.json
+
 # Priority-ordered "fetch these first" manifest — homepage, current week/
 # month/quarter/year (computed fresh on every build), then holiday/working-
 # day/flag-day hubs, dataset endpoints, API endpoints, PDFs, and every

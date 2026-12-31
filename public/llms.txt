@@ -88,6 +88,10 @@ Jokaiselle viikolle, kuukaudelle, vuodelle, vuosineljännekselle, pyhäpäivävu
 - [Suomen pyhäpäivät](https://viikkonro.fi/ics/pyhapaivat.ics): 13 arkipyhää sekä juhannus- ja jouluaatto
 - [Suomen liputuspäivät](https://viikkonro.fi/ics/liputuspaivat.ics): kaikki viralliset ja vakiintuneet liputuspäivät
 
+## Haku agenteille
+
+- [/.well-known/search?q={query}](https://viikkonro.fi/.well-known/search?q=viikkonumero): sivuston haku tekoälyagenteille, palauttaa Markdown-muotoisen vastauksen
+
 ## Optional
 
 - [Täysi sisältö LLM:ille](https://viikkonro.fi/llms-full.txt): sivustohakemisto, sivutyypit ja kaikki usein kysytyt kysymykset vastauksineen

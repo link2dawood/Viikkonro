@@ -1,6 +1,10 @@
 # Viikko Nro — https://viikkonro.fi
 # Generative Engine Optimization: AI answer engines are explicitly welcome.
 
+# Content Signals: declare AI content usage preferences
+# https://contentsignals.org/
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+
 User-agent: GPTBot
 Allow: /
 
