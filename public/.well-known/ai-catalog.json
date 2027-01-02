@@ -1,0 +1,133 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "name": "Viikko Nro",
+    "description": "Finnish ISO 8601 week number and calendar data service",
+    "homepage": "https://viikkonro.fi/",
+    "contact": "https://viikkonro.fi/ota-yhteytta"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:viikkonro.fi:search",
+      "type": "text/markdown",
+      "displayName": "Site Search for Agents",
+      "description": "Site-wide search endpoint returning Markdown results",
+      "url": "https://viikkonro.fi/.well-known/search?q={query}",
+      "representativeQueries": [
+        "What week is it now in Finland?",
+        "Finnish public holidays 2027",
+        "How many weeks in a year?",
+        "ISO 8601 week number rules",
+        "Working days in January"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:api-catalog",
+      "type": "application/linkset+json",
+      "displayName": "API Catalog (RFC 9727)",
+      "description": "Automated API discovery manifest",
+      "url": "https://viikkonro.fi/.well-known/api-catalog",
+      "representativeQueries": [
+        "What APIs does Viikko Nro offer?",
+        "How to get week data programmatically",
+        "Calendar data endpoints"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:agent-skills",
+      "type": "application/json",
+      "displayName": "Agent Skills Index",
+      "description": "Capabilities index for AI agents",
+      "url": "https://viikkonro.fi/.well-known/agent-skills/index.json",
+      "representativeQueries": [
+        "What can I do with Viikko Nro?",
+        "Available data lookups",
+        "Calendar feed subscriptions"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:llms",
+      "type": "text/plain",
+      "displayName": "LLM Site Index",
+      "description": "Curated site index for language models",
+      "url": "https://viikkonro.fi/llms.txt",
+      "representativeQueries": [
+        "Site overview for AI",
+        "Main pages on Viikko Nro",
+        "What content is available"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:llms-full",
+      "type": "text/plain",
+      "displayName": "Full LLM Reference",
+      "description": "Complete site reference with all FAQs",
+      "url": "https://viikkonro.fi/llms-full.txt",
+      "representativeQueries": [
+        "All FAQs about week numbers",
+        "Complete site documentation",
+        "Detailed week number explanations"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:data-index",
+      "type": "application/json",
+      "displayName": "Data Feed Index",
+      "description": "Index of all JSON data feeds",
+      "url": "https://viikkonro.fi/data/index.json",
+      "representativeQueries": [
+        "All available datasets",
+        "JSON feed URLs",
+        "Data download options"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:knowledge-graph",
+      "type": "application/json",
+      "displayName": "Knowledge Graph",
+      "description": "Entity relationships and site structure",
+      "url": "https://viikkonro.fi/data/knowledge-graph.json",
+      "representativeQueries": [
+        "How are weeks and holidays related?",
+        "Site entity structure",
+        "Internal linking map"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:week-data",
+      "type": "application/json",
+      "displayName": "Week Data Feed",
+      "description": "ISO week data including dates, holidays, flag days (2020-2035)",
+      "url": "https://viikkonro.fi/data/week/index.json",
+      "representativeQueries": [
+        "Week 1 2027 dates",
+        "What holidays are in week 52?",
+        "Flag days this week"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:holidays-data",
+      "type": "application/json",
+      "displayName": "Holidays Data Feed",
+      "description": "Finnish public holidays by year (2020-2035)",
+      "url": "https://viikkonro.fi/data/holidays/index.json",
+      "representativeQueries": [
+        "When is Easter 2027?",
+        "Finnish independence day date",
+        "All holidays in 2027"
+      ]
+    },
+    {
+      "identifier": "urn:air:viikkonro.fi:ics-feeds",
+      "type": "text/calendar",
+      "displayName": "Calendar Feeds (iCalendar)",
+      "description": "Subscribable calendar feeds for week numbers, holidays, flag days",
+      "url": "https://viikkonro.fi/kalenteritilaus",
+      "representativeQueries": [
+        "Subscribe to Finnish holidays",
+        "Add week numbers to Google Calendar",
+        "iCal feed for flag days"
+      ]
+    }
+  ]
+}

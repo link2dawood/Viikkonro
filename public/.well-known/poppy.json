@@ -1,0 +1,39 @@
+{
+  "protocol_version": "1.0",
+  "organization": {
+    "name": "Viikko Nro",
+    "domain": "viikkonro.fi",
+    "description": "Finnish ISO 8601 week number and calendar data service",
+    "homepage": "https://viikkonro.fi/",
+    "contact": "https://viikkonro.fi/ota-yhteytta",
+    "privacy_policy": "https://viikkonro.fi/tietosuoja",
+    "terms_of_service": "https://viikkonro.fi/kayttoehdot"
+  },
+  "web": {
+    "homepage": "https://viikkonro.fi/",
+    "search": "https://viikkonro.fi/.well-known/search?q={query}",
+    "sitemap": "https://viikkonro.fi/sitemap.xml"
+  },
+  "apis": [
+    {
+      "type": "rest",
+      "endpoint": "https://viikkonro.fi/data/",
+      "description": "Public JSON data feeds for weeks, months, years, holidays, flag days (no auth required)",
+      "documentation": "https://viikkonro.fi/avoin-data",
+      "authentication": "none"
+    },
+    {
+      "type": "icalendar",
+      "endpoint": "https://viikkonro.fi/ics/",
+      "description": "iCalendar feeds for week numbers, holidays, flag days",
+      "documentation": "https://viikkonro.fi/kalenteritilaus",
+      "authentication": "none"
+    }
+  ],
+  "discovery": {
+    "llms_txt": "https://viikkonro.fi/llms.txt",
+    "ai_catalog": "https://viikkonro.fi/.well-known/ai-catalog.json",
+    "api_catalog": "https://viikkonro.fi/.well-known/api-catalog",
+    "agent_skills": "https://viikkonro.fi/.well-known/agent-skills/index.json"
+  }
+}
